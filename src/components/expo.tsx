@@ -16,6 +16,7 @@ export function Expo({ name, branded, note }: Props) {
   const [failed, setFailed] = useState(false);
   const started = useUI((s) => s.started);
   const fp = useUI((s) => s.fp);
+  const arena = useUI((s) => s.zone === "arena");
   const profileOpen = useUI((s) => !!s.stall);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function Expo({ name, branded, note }: Props) {
   }, []);
 
   return (
-    <main className={[branded && "brand", fp && "fp", profileOpen && "prof-open"].filter(Boolean).join(" ")}>
+    <main className={[branded && "brand", fp && "fp", arena && "in-arena", profileOpen && "prof-open"].filter(Boolean).join(" ")}>
       <div ref={host} />
       {started ? (
         <GameUI />

@@ -3,7 +3,7 @@ import type { StallData } from "@/data/types";
 import { BR } from "./brand";
 import { mix } from "./draw";
 import { SV } from "./save";
-import { D, nodes, totems, busStop, trees, nearestOnRoute, inBuilding } from "./world";
+import { ARENA, D, nodes, totems, busStop, trees, nearestOnRoute, inBuilding } from "./world";
 import type { Ad, Gantry, Board, Stall } from "./types";
 
 /* Puts every stall, arch and big screen beside the route. */
@@ -194,6 +194,7 @@ export const KIND: Record<string, string> = {
       if (
         nearestOnRoute(x, y).d < 80 ||
         inBuilding(x, y) ||
+        Math.hypot(x - ARENA.x, y - ARENA.y) < ARENA.R + 70 ||
         stalls.some((o) => Math.hypot(o.x - x, o.y - y) < o.w / 2 + 26)
       )
         continue;

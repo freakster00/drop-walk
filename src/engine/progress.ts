@@ -74,6 +74,7 @@ export function save() {
     stamps: VISITED,
     votes: [...V.mine],
     expo: 1,
+    robo: G.robo,
     pos: { s: P.s, t: P.t },
     bins: segs.map((s) => Array.from(s.bins).join("")),
   });

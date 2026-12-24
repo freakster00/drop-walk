@@ -18,6 +18,7 @@ import { cv, rt, uiOpen, view } from "./state";
 import { drawHero, updateVisit } from "./stalls";
 import { listen } from "./input";
 import { pullVotes, V, voteUI } from "./votes";
+import { arenaFrame, checkGate } from "./zone";
 import { coins, M_PER_U, segPos, segs, totems } from "./world";
 
 export { autoExplore } from "./actions";
@@ -38,6 +39,7 @@ export {
 } from "./stalls";
 export { castVote, modeText, plural, projects, ranking, rankOf, votesLeft, VR } from "./votes";
 export { kindOf, KIND, realStalls, VISITED } from "./layout";
+export { backTeam, changeTeam, enterArena, leaveArena, lookArena, sendGift } from "./zone";
 export { mix } from "./draw";
 export { SPECIES, toast };
 
@@ -154,6 +156,7 @@ function update(dt: number, now: number) {
     cam.y += (P.y - cam.y) * k;
   }
   updateVisit(dt);
+  checkGate();
   saveT -= dt;
   if (saveT <= 0) {
     saveT = 3;
@@ -169,9 +172,10 @@ function loop(now: number) {
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!rt.started) return;
+  if (!rt.started || rt.shut) return;
+  if (rt.zone === "arena") return arenaFrame(now, dt);
   XP.dt = dt;
-  if (!rt.catching && !uiOpen()) update(dt, now);
+  if (!rt.catching && !uiOpen() && !ui.get().curtain) update(dt, now);
   if (rt.openStall) drawHero(dt);
   // on phones an open sheet covers the world, and the catch screen covers it everywhere
   if (rt.catching) catchFrame(now, dt);

@@ -16,10 +16,20 @@ npm run lint && npm run typecheck
 | `src/data/expo.ts` | All exhibition content. **Edit this to add or change stalls.** |
 | `src/data/sponsors/` | Sponsor packs (colours, pictures, ads). Pick one with `event.sponsor` |
 | `src/data/map.json` | Campus map: route, roads, buildings, trees |
-| `src/app/` | Page, layout, styles and the `/api/votes` route |
-| `src/components/` | React UI: welcome screen, HUD, stall profile, directory, leaderboard |
+| `src/app/` | Page, layout, styles and the `/api/votes` and `/api/robowars` routes |
+| `src/components/` | React UI: loading screen, HUD, stall profile, directory, leaderboard |
 | `src/engine/` | The world: 3D view, map, crowd, mascots, votes, input. `index.ts` is its public API |
 | `src/lib/ui-store.ts` | The only link from engine to React. Written on change, never per frame |
+
+## Robo Wars
+
+A stadium off the avenue. Walk through its gate, or tap the Robo Wars card, to go in. Pick a team and send gifts; every gift and every hit pulls the score bar.
+
+- Matches run by themselves on the server clock (12 s intro, 75 s fight, 13 s result), so all visitors see the same fight. Rules are in `src/lib/robowars.ts`.
+- Teams, gifts, prices and rewards are in `src/data/robowars.ts`. The teams are samples.
+- Gifts cost coins earned in the expo. There are no payments.
+- Gifts are shared through the same Redis as the votes. Without it they count on each device only.
+- The arena itself is in `src/engine/arena/`; the doors in and out are in `src/engine/zone.ts`.
 
 ## Live votes
 

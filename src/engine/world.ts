@@ -27,7 +27,22 @@ export function nid(p) {
   }
   return nmap.get(k)!;
 }
-for (const pl of D.route)
+/** The Robo Wars stadium and the path to its gate, off the first stretch of the avenue. */
+const JUNCTION: Pt = [1213, 859],
+  HEADING = (-40 * Math.PI) / 180,
+  WALK = 170;
+export const ARENA = {
+  R: 125,
+  ux: Math.cos(HEADING),
+  uy: Math.sin(HEADING),
+  x: JUNCTION[0] + Math.cos(HEADING) * (WALK + 125),
+  y: JUNCTION[1] + Math.sin(HEADING) * (WALK + 125),
+  /** Index of the path that ends at the gate. */
+  seg: -1,
+};
+// kept last, so progress saved before the stadium existed still lines up
+export const ROUTES: Pt[][] = [...D.route, [JUNCTION, [JUNCTION[0] + ARENA.ux * WALK, JUNCTION[1] + ARENA.uy * WALK]]];
+for (const pl of ROUTES)
   for (let i = 0; i < pl.length - 1; i++) {
     const a = nid(pl[i]),
       b = nid(pl[i + 1]);
@@ -40,8 +55,9 @@ for (const pl of D.route)
     nodes[b].adj.push(segs.length);
     segs.push(s);
   }
+ARENA.seg = segs.length - 1;
 export const totalBins = segs.reduce((n, s) => n + s.bins.length, 0);
-if (SV.bins && SV.bins.length === segs.length)
+if (SV.bins && SV.bins.length <= segs.length)
   SV.bins.forEach((str, i) => {
     for (let k = 0; k < str.length && k < segs[i].bins.length; k++) segs[i].bins[k] = str[k] === "1" ? 1 : 0;
   });
@@ -88,7 +104,8 @@ export const PAL = [
   ["#fff1c9", "#dcc07a"],
   ["#d9f5e6", "#93cdb0"],
 ];
-export const blds = D.b.map((b, i) => {
+const atArena = ([x, y]: Pt, m: number) => Math.hypot(x - ARENA.x, y - ARENA.y) < ARENA.R + m;
+export const blds = D.b.filter((b) => !b.p.some((p) => atArena(p, 15))).map((b, i) => {
   let x0 = 1e9,
     y0 = 1e9,
     x1 = -1e9,
@@ -105,6 +122,7 @@ export const blds = D.b.map((b, i) => {
   return { p: b.p, h, h3, x0, y0, x1, y1, c, key: y1 };
 });
 export function inBuilding(x: number, y: number) {
+  if (Math.hypot(x - ARENA.x, y - ARENA.y) < ARENA.R + 10) return true;
   for (const b of blds) {
     if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue;
     let c = false;
@@ -117,7 +135,7 @@ export function inBuilding(x: number, y: number) {
   }
   return false;
 }
-export const trees = D.t.map(([x, y], i) => ({ x, y, r: 20 + ((i * 37) % 13), ph: i * 1.7, tone: i % 3, key: y }));
+export const trees = D.t.filter((p) => !atArena(p, 25)).map(([x, y], i) => ({ x, y, r: 20 + ((i * 37) % 13), ph: i * 1.7, tone: i % 3, key: y }));
 export const roadPaths = D.roads.map((d) => new Path2D(d));
 export const routeLen = segs.reduce((a, s) => a + s.len, 0);
 

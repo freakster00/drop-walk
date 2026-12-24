@@ -10,7 +10,7 @@ import { P } from "./player";
 import { G } from "./save";
 import { ctx, rt, view } from "./state";
 import type { Stall } from "./types";
-import { blds, busStop, coins, D, M_PER_U, nodes, roadPaths, segs, totems, trees } from "./world";
+import { ARENA, blds, busStop, coins, D, M_PER_U, nodes, roadPaths, ROUTES, segs, totems, trees } from "./world";
 
 /* The top-down map and the minimap. */
 type G2 = CanvasRenderingContext2D;
@@ -204,19 +204,19 @@ function paintGround(c: G2, z: number) {
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = "rgba(255,90,60,.25)";
   c.lineWidth = 54;
-  for (const pl of D.route) {
+  for (const pl of ROUTES) {
     line(c, pl);
     c.stroke();
   }
   c.strokeStyle = BR.on ? "#8f0829" : "#c7351d";
   c.lineWidth = 30;
-  for (const pl of D.route) {
+  for (const pl of ROUTES) {
     line(c, pl);
     c.stroke();
   }
   c.strokeStyle = BR.on ? BR.C.red : "#ff6b4a";
   c.lineWidth = 24;
-  for (const pl of D.route) {
+  for (const pl of ROUTES) {
     line(c, pl);
     c.stroke();
   }
@@ -381,6 +381,7 @@ export function renderMap(now: number) {
           }
         },
       });
+  list.push({ k: ARENA.y + ARENA.R * 0.7, f: () => drawStadium(c, t) });
   list.push({ k: P.y, f: () => drawAvatar(c, P.x, P.y, ss, t) });
   {
     const b = busStop;
@@ -422,7 +423,7 @@ export function renderMap(now: number) {
   c.strokeStyle = "#ff5a3c";
   c.lineWidth = 10;
   c.setLineDash([14, 14]);
-  for (const pl of D.route) {
+  for (const pl of ROUTES) {
     line(c, pl);
     c.stroke();
   }
@@ -659,10 +660,14 @@ function paintMini(k: number, sc: number, cx: number, cy: number) {
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = "#ff5a3c";
   c.lineWidth = 36;
-  for (const pl of D.route) {
+  for (const pl of ROUTES) {
     line(c, pl);
     c.stroke();
   }
+  c.fillStyle = "#071427";
+  c.beginPath();
+  c.arc(ARENA.x, ARENA.y, ARENA.R, 0, 7);
+  c.fill();
   for (const s of realStalls) {
     c.fillStyle = s.d.color;
     c.beginPath();
@@ -692,4 +697,36 @@ export function miniTap(clientX: number, clientY: number) {
   cam.follow = false;
   cam.x = (mb[0] + mb[2]) / 2 + (clientX - r.left - k / 2) / sc;
   cam.y = (mb[1] + mb[3]) / 2 + (clientY - r.top - k / 2) / sc;
+}
+
+function drawStadium(c: CanvasRenderingContext2D, t: number) {
+  const { x, y, R } = ARENA,
+    red = BR.on ? BR.C.red : "#ff5a3c";
+  const oval = (dy: number, r: number, fill: string) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.ellipse(x, y - dy, r, r * 0.72, 0, 0, 7);
+    c.fill();
+  };
+  oval(-8, R + 12, "rgba(0,0,0,.18)");
+  for (let i = 0; i < 6; i++) oval(i * 7, R, i % 2 ? "#e5eaf1" : "#cbd5e1");
+  oval(42, R, red);
+  oval(44, R - 7, "#132743");
+  oval(40, R - 34, "#0a1830");
+  oval(36, R - 52, "#475569");
+  for (let i = 0; i < 26; i++) {
+    const a = i * 0.2417;
+    c.fillStyle = ["#fbca07", "#ffffff", "#06b6d4", "#d40d3e"][i % 4];
+    c.beginPath();
+    c.arc(x + Math.cos(a) * (R - 20), y - 42 + Math.sin(a) * (R - 20) * 0.72 - Math.abs(Math.sin(t * 4 + i)) * 3, 4, 0, 7);
+    c.fill();
+  }
+  c.fillStyle = "#071427";
+  c.beginPath();
+  c.roundRect(x - 84, y - 60, 168, 40, 12);
+  c.fill();
+  c.fillStyle = "#fff";
+  c.textAlign = "center";
+  c.font = "700 25px " + F;
+  c.fillText("ROBO WARS", x, y - 31);
 }

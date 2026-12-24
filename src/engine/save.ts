@@ -14,6 +14,7 @@ type Saved = {
   stamps: Record<string, number>;
   votes: string[];
   expo: number;
+  robo: number;
   pos: { s: number; t: number };
   bins: string[];
 };
@@ -43,4 +44,6 @@ export const G = {
   snd: SV.snd ?? true,
   showB: SV.showB ?? false,
   showT: SV.showT ?? false,
+  /** 1 once the Robo Wars welcome coins were given. */
+  robo: SV.robo || 0,
 };

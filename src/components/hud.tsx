@@ -1,6 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import * as engine from "@/engine";
 import { attachMini } from "@/engine";
+import { clockAt, teamsOf } from "@/lib/robowars";
+import { serverNow } from "@/lib/server-clock";
 import { useUI } from "@/lib/ui-store";
 import * as Icon from "./icons";
 
@@ -97,6 +99,23 @@ function VoteCard() {
   );
 }
 
+function RoboPill() {
+  const [c, setClock] = useState(() => clockAt(serverNow()));
+  useEffect(() => {
+    const t = setInterval(() => setClock(clockAt(serverNow())), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const [a, b] = teamsOf(c.n);
+  return (
+    <button id="robo" onClick={engine.enterArena}>
+      <strong>Robo Wars{c.phase === "fight" && <i>Live</i>}</strong>
+      <span>
+        {a.name} vs {b.name}
+      </span>
+    </button>
+  );
+}
+
 function NearStall() {
   const near = useUI((s) => s.near);
   return (
@@ -149,7 +168,10 @@ export function Hud() {
         aria-label="Minimap"
         onPointerDown={(e) => engine.miniTap(e.clientX, e.clientY)}
       />
-      <VoteCard />
+      <div id="cards">
+        <VoteCard />
+        <RoboPill />
+      </div>
       <div id="side">
         <Round id="bIn" label="Zoom in" onClick={() => engine.zoom(1.3)}>
           <Icon.Plus />

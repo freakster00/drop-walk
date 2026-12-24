@@ -1,7 +1,7 @@
 // The one bridge between the game engine and React. The engine writes here only when
 // something visible changes, so React never re-renders on a per-frame basis.
-import { useSyncExternalStore } from "react";
 import type { StallData } from "@/data/types";
+import { createStore } from "./create-store";
 
 export type VoteMode = "loading" | "live" | "local";
 
@@ -19,10 +19,13 @@ export type UIState = {
   stamp: string | null;
   panel: "directory" | "board" | "log" | null;
   catching: string | null;
+  /** Where the visitor is, and the curtain between places. */
+  zone: "expo" | "arena";
+  curtain: { to: "expo" | "arena"; stage: "close" | "open" } | null;
   votes: { n: Record<string, number>; mine: string[]; mode: VoteMode };
 };
 
-let state: UIState = {
+export const ui = createStore<UIState>({
   started: false,
   fp: false,
   showB: false,
@@ -36,28 +39,8 @@ let state: UIState = {
   stamp: null,
   panel: null,
   catching: null,
+  zone: "expo",
+  curtain: null,
   votes: { n: {}, mine: [], mode: "loading" },
-};
-const initial = state;
-const listeners = new Set<() => void>();
-
-export const ui = {
-  get: () => state,
-  set(patch: Partial<UIState>) {
-    state = { ...state, ...patch };
-    listeners.forEach((l) => l());
-  },
-  subscribe(l: () => void) {
-    listeners.add(l);
-    return () => void listeners.delete(l);
-  },
-};
-
-/** Pick a slice that is stable between updates (a stored value, not a new object). */
-export function useUI<T>(pick: (s: UIState) => T): T {
-  return useSyncExternalStore(
-    ui.subscribe,
-    () => pick(state),
-    () => pick(initial),
-  );
-}
+});
+export const useUI = ui.use;

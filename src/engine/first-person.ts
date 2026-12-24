@@ -14,9 +14,11 @@ import { P, planTo } from "./player";
 import { toast } from "./progress";
 import { G } from "./save";
 import { ctx, rt, slicer, view } from "./state";
+import { buildStadium, frameStadium } from "./stadium";
 import { openBoard, openDirectory, showStall } from "./stalls";
 import type { Critter } from "./types";
-import { blds, busStop, coins, D, nodes, PAL, roadPaths, segs, totems, trees } from "./world";
+import { visitArena } from "./zone";
+import { blds, busStop, coins, D, nodes, PAL, roadPaths, ROUTES, segs, totems, trees } from "./world";
 
 /* The walkable 3D view. */
 export const FP: any = {
@@ -112,7 +114,7 @@ async function build(host: HTMLElement) {
     g.lineCap = g.lineJoin = "round";
     g.strokeStyle = "rgba(200,80,50,.22)";
     g.lineWidth = 60;
-    for (const pl of D.route) {
+    for (const pl of ROUTES) {
       line(g, pl);
       g.stroke();
     }
@@ -307,7 +309,7 @@ async function build(host: HTMLElement) {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
-  for (const pl of D.route) {
+  for (const pl of ROUTES) {
     scene.add(new THREE.Mesh(ribbon(pl, 40, 0.4, 60), glowMat));
     const m = new THREE.Mesh(ribbon(pl, 19, 0.8, 30), routeMat);
     m.receiveShadow = false;
@@ -497,6 +499,8 @@ async function build(host: HTMLElement) {
   await breathe();
   await buildExpo3D(scene, coarse);
   await breathe();
+  buildStadium(scene, coarse);
+  await breathe();
 
   // clouds
   FP.clouds = [];
@@ -562,7 +566,7 @@ export const prepareFP = (host: HTMLElement) =>
 // Lowers the render resolution on devices that cannot keep up. It never goes back up, so it cannot flicker.
 let slow = 0,
   seen = 0;
-function tuneQuality(dt: number) {
+export function tuneQuality(dt: number) {
   if (!dt || (dt >= 0.05 && seen < 30)) return;
   seen++;
   if (dt > 0.024) slow++;
@@ -623,6 +627,10 @@ export function fpTap(sx: number, sy: number) {
       const sp = a.stall || (BR.on && realStalls.find((s) => s.d.model === "can"));
       if (sp) showStall(sp);
       else toast(a.title);
+      return;
+    }
+    if (u.arena) {
+      visitArena();
       return;
     }
     if (u.live) {
@@ -745,6 +753,7 @@ export function renderFP(now: number, dt = 0) {
     }
   }
   frameExpo3D(t, now);
+  frameStadium(now);
   // critters
   for (const c of crits)
     if (!FP.critMap.has(c)) {

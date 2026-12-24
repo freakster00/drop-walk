@@ -8,6 +8,10 @@ export const view = { W: innerWidth, H: innerHeight, DPR: 1, coarse: matchMedia(
 export const rt = {
   fp: false,
   started: false,
+  /** The Robo Wars stadium draws and updates itself while the visitor is inside. */
+  zone: "expo" as "expo" | "arena",
+  /** The doors between zones are closed, so nothing needs drawing. */
+  shut: false,
   openStall: null as Stall | null,
   visitGoal: null as Stall | null,
   nearNow: null as Stall | null,
