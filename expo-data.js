@@ -9,7 +9,7 @@
    Each stall:
      id       unique short name, no spaces (keep it stable: visitors' stamps use it)
      type     "student" or "partner"
-     zone     "main" (entrance avenue), "auto" (vehicle zone), "partners"
+     zone     "main" (entrance avenue), "auto" (vehicle zone), "partners", "any" (rest of the map)
      display  "vehicle" = big turntable display. Leave out for a normal stall
      model    3D item on show. Vehicles: car suv scooter motorbike ebike rickshaw charger
               Others: drone robotarm rover solar laptop turbine printer bridge
@@ -168,3 +168,101 @@ window.EXPO = {
       name: "Career Desk", tagline: "Internships for engineers", by: "Hiring partner", about: "Leave your CV and get matched with internships.", points: ["CV review", "Mock interviews"], links: [{ label: "Submit your CV", url: "https://example.com" }], ad: { title: "Career Desk", text: "Find your first internship" } }
   ]
 };
+
+/* =====================================================================
+   MORE STALLS, short form. These fill the rest of the map.
+   One line per stall:
+     [ id, name, tagline, department or company, 3D model, icon ]
+   To give one of them a full profile (links, photos, team), delete its line
+   here and write it in the long form above with zone: "any".
+   All of these are SAMPLES too.
+   ===================================================================== */
+(function () {
+  const colors = ["#2563eb", "#dc2626", "#059669", "#7c3aed", "#d97706", "#0891b2", "#db2777", "#4f46e5", "#65a30d", "#0f766e"];
+  const add = (type, rows, extra) => rows.forEach(([id, name, tagline, by, model, icon], i) => window.EXPO.stalls.push(Object.assign(
+    { id, type, zone: "any", name, tagline, by, model, icon, color: colors[i % colors.length], sample: true, about: tagline + ". Full details will be added by the team.", links: [] }, extra)));
+
+  add("student", [
+    ["flood-watch", "FloodWatch", "River level alerts by SMS", "Civil Engineering", "tower", "🌊"],
+    ["quake-alert", "QuakeAlert", "Early shake warning for schools", "Electronics Engineering", "board", "📳"],
+    ["bio-gas", "BioGas Mini", "Kitchen waste to cooking gas", "Chemical Engineering", "tank", "🔥"],
+    ["eco-brick", "EcoBrick", "Building blocks from plastic waste", "Civil Engineering", "books", "🧱"],
+    ["line-bot", "LineBot", "A line follower that carries parts", "Mechanical Engineering", "rover", "🤖"],
+    ["med-drone", "MediDrone", "Medicine delivery to hill villages", "Electronics Engineering", "drone", "🚁"],
+    ["smart-cane", "SmartCane", "A cane that senses obstacles", "Computer Engineering", "phone", "🦯"],
+    ["bus-track", "BusTrack", "Live campus bus map", "Computer Engineering", "phone", "🚌"],
+    ["wind-mini", "WindMini", "Rooftop wind power", "Mechanical Engineering", "turbine", "🌬️"],
+    ["sun-cook", "SunCook", "A solar cooker for camps", "Mechanical Engineering", "solar", "🍲"],
+    ["plant-doc", "PlantDoc", "Photo check for leaf disease", "Computer Engineering", "plant", "🍃"],
+    ["maze-solver", "MazeSolver", "Micro robot that maps a maze", "Electronics Engineering", "rover", "🧩"],
+    ["foam-bridge", "ArchLab", "Paper bridges, real loads", "Civil Engineering", "bridge", "🏗️"],
+    ["voice-nep", "NepVoice", "Nepali voice typing", "Computer Engineering", "laptop", "🎙️"],
+    ["smart-grid", "GridSense", "Find power loss in the lines", "Electrical Engineering", "tower", "⚡"],
+    ["bms-pack", "CellGuard", "Safer battery packs", "Electrical Engineering", "board", "🔋"],
+    ["prosthetic", "GripHand", "Low-cost bionic hand", "Mechanical Engineering", "robotarm", "✋"],
+    ["weld-bot", "WeldBot", "Steady welds by robot", "Industrial Engineering", "robotarm", "🛠️"],
+    ["cargo-trike", "CargoKit", "Turn any cycle into a carrier", "Mechanical Engineering", "bag", "📦"],
+    ["rain-store", "RainStore", "Rooftop rain harvesting", "Civil Engineering", "tank", "🌧️"],
+    ["aqua-farm", "AquaFarm", "Fish and greens together", "Agricultural Engineering", "plant", "🐟"],
+    ["seed-bot", "SeedBot", "Plants seeds in straight rows", "Agricultural Engineering", "rover", "🌾"],
+    ["cold-box", "ColdBox", "Solar cooling for vegetables", "Mechanical Engineering", "solar", "🧊"],
+    ["attend-ai", "QuickRoll", "Attendance in one scan", "Computer Engineering", "phone", "🙋"],
+    ["code-kids", "CodeKids", "Coding blocks for children", "Computer Engineering", "laptop", "🧒"],
+    ["ar-lab", "AR Lab", "Lab practicals in 3D", "Computer Engineering", "vr", "🔬"],
+    ["fire-drone", "FireScout", "Spots forest fires early", "Electronics Engineering", "drone", "🌲"],
+    ["noise-map", "NoiseMap", "City noise on a live map", "Electronics Engineering", "board", "🔊"],
+    ["park-easy", "ParkEasy", "Find a free parking spot", "Computer Engineering", "phone", "🅿️"],
+    ["steel-joint", "BoltFree", "Joints that build without bolts", "Civil Engineering", "bridge", "🔩"],
+    ["soil-check", "SoilCheck", "Pocket soil tester", "Agricultural Engineering", "board", "🪱"],
+    ["print-home", "PrintHome", "Printed concrete rooms", "Architecture", "printer", "🏠"],
+    ["bamboo-lab", "BambooLab", "Strong frames from bamboo", "Architecture", "bridge", "🎍"],
+    ["light-wall", "LightWall", "Walls that let daylight in", "Architecture", "books", "🪟"],
+    ["temple-scan", "TempleScan", "3D records of heritage", "Geomatics Engineering", "vr", "🛕"],
+    ["trail-map", "TrailMap", "Safer trekking routes", "Geomatics Engineering", "tower", "🗺️"],
+    ["slide-sense", "SlideSense", "Landslide movement sensors", "Geomatics Engineering", "board", "⛰️"],
+    ["sat-ground", "GroundStation", "Listen to satellites", "Electronics Engineering", "tower", "📡"],
+    ["cube-sat", "CubeLab", "A satellite in a shoebox", "Aerospace Engineering", "solar", "🛰️"],
+    ["jet-model", "JetBench", "A desk-size jet engine test", "Aerospace Engineering", "turbine", "✈️"],
+    ["glider", "HillGlider", "Long flights, tiny battery", "Aerospace Engineering", "drone", "🪁"],
+    ["clean-stove", "CleanStove", "Less smoke, less wood", "Mechanical Engineering", "cup", "🪵"],
+    ["water-atm", "WaterPoint", "Refill bottles by QR", "Electrical Engineering", "tank", "💧"],
+    ["exo-knee", "ExoKnee", "Support for tired knees", "Mechanical Engineering", "robotarm", "🦿"],
+    ["mind-play", "MindPlay", "Games you control by focus", "Computer Engineering", "vr", "🧠"],
+    ["safe-ride", "SafeRide", "A helmet that calls for help", "Electronics Engineering", "bag", "⛑️"],
+    ["dairy-iot", "MilkCheck", "Milk quality in a minute", "Chemical Engineering", "cup", "🥛"],
+    ["fuel-cell", "HydroCell", "Power from hydrogen", "Chemical Engineering", "turbine", "🧪"],
+    ["loom-bot", "LoomBot", "Automatic pattern weaving", "Industrial Engineering", "printer", "🧵"],
+    ["queue-less", "QueueLess", "Hospital tickets on your phone", "Computer Engineering", "phone", "🏥"]
+  ]);
+  add("partner", [
+    ["snack-lane", "Snack Lane", "Momo, chatpate and more", "Food partner", "cup", "🥟"],
+    ["juice-bar", "Juice Bar", "Pressed in front of you", "Food partner", "cup", "🧃"],
+    ["fit-club", "Fit Club", "Student gym passes", "Fitness partner", "bag", "🏋️"],
+    ["sound-lab", "Sound Lab", "Headphones to try on", "Audio partner", "phone", "🎧"],
+    ["game-zone", "Game Zone", "Play the finals here", "Gaming partner", "vr", "🎮"],
+    ["maker-store", "Maker Store", "Sensors, boards, motors", "Components partner", "board", "🧰"],
+    ["print-pro", "PrintPro", "3D prints in a day", "Services partner", "printer", "🖨️"],
+    ["cloud-desk", "Cloud Desk", "Free credits for projects", "Cloud partner", "laptop", "☁️"],
+    ["study-out", "Study Out", "Plan your masters", "Education partner", "books", "🎓"],
+    ["trek-gear", "Trek Gear", "Rent boots and bags", "Outdoor partner", "bag", "🥾"],
+    ["solar-home", "SolarHome", "Panels for your rooftop", "Energy partner", "solar", "🔆"],
+    ["safe-bank", "SafeBank", "Student savings account", "Banking partner", "card", "🏦"],
+    ["ride-go", "RideGo", "Campus rides for less", "Mobility partner", "phone", "🚕"],
+    ["pixel-cam", "Pixel Cam", "Cameras and drones", "Imaging partner", "drone", "📷"],
+    ["design-hub", "Design Hub", "CAD software for students", "Software partner", "laptop", "📐"],
+    ["blood-bank", "Give Blood", "Register as a donor", "Community partner", "card", "🩸"],
+    ["start-fund", "StartFund", "Seed money for student ideas", "Investment partner", "card", "🚀"],
+    ["tee-print", "TeePrint", "Print your team shirt", "Apparel partner", "bag", "👕"],
+    ["ink-paper", "Ink & Paper", "Stationery at campus price", "Stationery partner", "books", "✏️"],
+    ["eye-care", "Eye Care", "Free eye test at the stall", "Health partner", "card", "👓"]
+  ]);
+  add("partner", [
+    ["volt-van", "CargoVolt", "An electric SUV that hauls", "Volta Motors", "suv", "🚐"],
+    ["city-mini", "CityMini", "Small car, easy parking", "Mini Motors", "car", "🚘"],
+    ["glide-x", "Glide X", "A scooter for two", "Glide Scooters", "scooter", "🛵"],
+    ["ridge-bike", "Ridge 1", "Electric dirt fun", "Ridge Motorcycles", "motorbike", "🏍️"],
+    ["fold-bike", "FoldRide", "Folds in ten seconds", "FoldRide Cycles", "ebike", "🚴"],
+    ["tuk-cargo", "TukCargo", "Three wheels, big loads", "Tuk Works", "rickshaw", "🛺"],
+    ["fast-charge", "ChargeHub", "Ten minutes to go", "ChargeHub Energy", "charger", "⚡"]
+  ], { display: "vehicle" });
+})();
