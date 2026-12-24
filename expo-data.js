@@ -30,6 +30,11 @@ window.EXPO = {
   event: {
     name: "Campus Digital Expo",
     tagline: "Walk the avenue, meet the makers, test the future.",
+    // Brand on all stall exteriors, ad screens and colours. "redbull" loads sponsor-redbull.js.
+    // Set to "" to go back to each stall's own colours and ads.
+    sponsor: "redbull",
+    // Votes for student projects. maxVotes = votes per visitor. Set open to false to stop voting.
+    voting: { open: true, maxVotes: 3 },
     // Shown on empty stalls. Put your own booking link or mailto: here.
     bookLinks: [{ label: "Book this stall", url: "" }],
     // Extra slides for the big screens, not tied to a stall
@@ -41,6 +46,11 @@ window.EXPO = {
 
   stalls: [
     /* ---------- MAIN AVENUE ---------- */
+    { id: "red-bull", type: "partner", zone: "main", display: "vehicle", model: "can", color: "#00162b", icon: "🥤", kind: "Title partner (proposed)",
+      name: "Red Bull", tagline: "Vitalizes Body and Mind®.", by: "Pitch concept, not affiliated with Red Bull",
+      about: "This is how the expo could look with Red Bull as title partner: every stall front, every screen and the avenue itself.",
+      points: ["Branding on every stall exterior", "Ads on every digital screen", "Logo on the live voting screens", "Giant cans and the bull mascot along the route"],
+      links: [{ label: "Visit redbull.com", url: "https://www.redbull.com" }] },
     { id: "volt-one", type: "partner", zone: "main", display: "vehicle", model: "car", color: "#e11d48", icon: "🚗", sample: true,
       name: "Volta One", tagline: "The city EV, reimagined", by: "Volta Motors",
       about: "A compact electric hatchback made for city streets and hill roads. Walk around it, check the numbers and book a test drive.",
