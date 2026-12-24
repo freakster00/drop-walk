@@ -364,7 +364,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,cx:cam.x,cy:cam.y,moved:0,t:performance.now()};
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z};drag=null;}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(fp){if(drag){drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(drag.moved>8){FP.yaw+=(e.clientX-drag.lx)*.006;FP.pitch=Math.max(-.7,Math.min(.5,FP.pitch+(e.clientY-drag.ly)*.004));FP.lastLook=performance.now();}drag.lx=e.clientX;drag.ly=e.clientY;}return;}
+  if(fp){if(drag){drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(drag.moved>8){FP.yaw-=(e.clientX-drag.lx)*.006;FP.pitch=Math.max(-.7,Math.min(.5,FP.pitch+(e.clientY-drag.ly)*.004));FP.lastLook=performance.now();}drag.lx=e.clientX;drag.ly=e.clientY;}return;}
   if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];cam.z=Math.max(.18,Math.min(3,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));return;}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));if(drag.moved>8){cam.follow=false;cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;}}});
 const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved<=8&&ptrs.size===0)(fp?fpTap:tap)(e.clientX,e.clientY);if(ptrs.size===0)drag=null;};
