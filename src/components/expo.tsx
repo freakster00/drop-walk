@@ -4,17 +4,17 @@ import dynamic from "next/dynamic";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Sponsor } from "@/data/types";
 import { textOn } from "@/lib/color";
-import { setBrand } from "@/lib/theme";
+import { setBrand, setNpcs } from "@/lib/theme";
 import { useUI } from "@/lib/ui-store";
 
 // The engine and the in-game UI load as their own chunks, straight after the page paints.
 const loadUI = () => import("./game-ui");
 const GameUI = dynamic(loadUI, { ssr: false });
 
-type Props = { name: string; brand: Sponsor | null };
+type Props = { name: string; brand: Sponsor | null; npcs: boolean };
 
 /** Drops the visitor straight into the 3D view. The backdrop only shows while the world is being built. */
-export function Expo({ name, brand }: Props) {
+export function Expo({ name, brand, npcs }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const started = useUI((s) => s.started);
@@ -27,6 +27,7 @@ export function Expo({ name, brand }: Props) {
     let gone = false;
     // the engine builds the world from the brand, so this has to come first
     setBrand(brand);
+    setNpcs(npcs);
     (async () => {
       const [engine] = await Promise.all([import("@/engine"), loadUI()]);
       if (gone || !host.current) return;

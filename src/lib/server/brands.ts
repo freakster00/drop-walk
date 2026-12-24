@@ -8,21 +8,23 @@ import { configured, pipeline, redis } from "./redis";
 /* Where brands are kept: one hash of brands, the id of the live one, and one key per picture. */
 const BRANDS = "expo:brands",
   LIVE = "expo:brand:live",
+  NPCS = "expo:npcs",
   TAG = "brands";
 export const imageKey = (id: string) => "expo:img:" + id;
 export const NONE = "none";
 
-type Saved = { live: string; brands: Record<string, BrandInput> };
+/** `npcs`: whether walking visitors are shown. Off until switched on. */
+type Saved = { live: string; brands: Record<string, BrandInput>; npcs: boolean };
 export async function readBrands(): Promise<Saved> {
-  const [flat, live] = await pipeline([["HGETALL", BRANDS], ["GET", LIVE]]);
+  const [flat, live, npcs] = await pipeline([["HGETALL", BRANDS], ["GET", LIVE], ["GET", NPCS]]);
   const brands: Saved["brands"] = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
   for (let i = 0; i < (flat?.length ?? 0); i += 2) brands[flat[i]] = JSON.parse(flat[i + 1]);
-  return { live: live ?? EXPO.event.sponsor, brands };
+  return { live: live ?? EXPO.event.sponsor, brands, npcs: npcs === "1" };
 }
 const cached = unstable_cache(readBrands, ["expo-brands"], { tags: [TAG], revalidate: 300 });
 
 async function saved(): Promise<Saved> {
-  const fallback = { live: EXPO.event.sponsor, brands: Object.fromEntries(PRESETS.map((p) => [p.id, p])) };
+  const fallback = { live: EXPO.event.sponsor, brands: Object.fromEntries(PRESETS.map((p) => [p.id, p])), npcs: false };
   if (!configured()) return fallback;
   try {
     return await cached();
@@ -41,6 +43,7 @@ export async function liveBrand() {
   return pick(s, s.live);
 }
 export const brandById = async (id: string) => pick(await saved(), id);
+export const npcsShown = async () => (await saved()).npcs;
 
 const picturesOf = (b?: BrandInput) => (b ? [b.logo, ...b.photos.map((p) => p.img)].filter(Boolean) : []);
 const changed = () => {
@@ -77,4 +80,8 @@ export async function goLive(id: string) {
   await redis("SET", LIVE, id);
   changed();
   return true;
+}
+export async function showNpcs(on: boolean) {
+  await redis("SET", NPCS, on ? "1" : "0");
+  changed();
 }

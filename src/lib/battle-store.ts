@@ -39,3 +39,8 @@ export const battle = createStore<BattleState>({
   mode: "loading",
 });
 export const useBattle = battle.use;
+
+/** Gift bubbles floating up the screen. */
+export type Bubble = { id: number; side: Side; gift: string; x: number; size: number; dur: number; sway: number; delay: number; big: boolean; me: boolean };
+export const bubbles = createStore<{ list: Bubble[] }>({ list: [] });
+export const popBubble = (id: number) => bubbles.set({ list: bubbles.get().list.filter((b) => b.id !== id) });

@@ -41,4 +41,9 @@ export type Critter = {
   ph: number;
   face: number;
   key: number;
+  /** The stall it stands at, the way that stall faces, and what it is doing until when. */
+  stall?: number;
+  rot?: number;
+  act?: string;
+  until?: number;
 };

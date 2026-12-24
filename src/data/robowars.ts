@@ -46,4 +46,7 @@ export const GIFTS: Gift[] = [
   { id: "bull", name: "Bull charge", cost: 1000, points: 1500, big: true },
 ];
 
-export const WALLET = { welcome: 1000, topUpTo: 300, played: 50, won: 150 };
+/** Sample supporters keep gifting on both sides so a quiet match still feels live. Turn off once real crowds arrive. */
+export const CROWD = true;
+
+export const WALLET ={ welcome: 1000, topUpTo: 300, played: 50, won: 150 };

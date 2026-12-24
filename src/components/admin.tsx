@@ -6,7 +6,7 @@ import { textOn } from "@/lib/color";
 import { readLogo, readPhoto } from "@/lib/logo";
 import css from "./admin.module.css";
 
-type Data = { live: string; brands: Record<string, BrandInput> };
+type Data = { live: string; brands: Record<string, BrandInput>; npcs: boolean };
 
 async function api(method: string, path: string, body?: unknown) {
   const raw = body instanceof Blob;
@@ -430,6 +430,32 @@ export function Admin({ start }: { start: Data }) {
         />
       ) : (
         <>
+          <div className={css.bar}>
+            <h2>World</h2>
+          </div>
+          <div className={css.setting}>
+            <span>
+              <strong>Walking visitors (NPCs)</strong>
+              <small>People walking the streets and chatting at stalls. Hidden by default. The stall mascots always show.</small>
+            </span>
+            <button
+              role="switch"
+              aria-checked={data.npcs}
+              aria-label="Show walking visitors"
+              className={css.switch}
+              disabled={!!busy}
+              onClick={() =>
+                act("npcs", async () => {
+                  const on = !data.npcs;
+                  setData(await api("PUT", "settings", { npcs: on }));
+                  return on ? "Visitors are shown. People see them when they open or refresh the page." : "Visitors are hidden. People see the change when they open or refresh the page.";
+                })
+              }
+            >
+              <i />
+              {busy === "npcs" ? "Saving" : data.npcs ? "Shown" : "Hidden"}
+            </button>
+          </div>
           <div className={css.bar}>
             <h2>Brands</h2>
             <button className={css.primary} onClick={() => show(newBrand())}>

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { angTo, FP } from "./first-person";
+import { npcsOn } from "@/lib/theme";
 import { BR } from "./brand";
 import { mix } from "./draw";
 import { realStalls, stalls } from "./layout";
@@ -142,24 +143,14 @@ export function buildCrowd(scene, coarse) {
             Object.assign({ x: s.x + lx * cs + lz * sn, y: s.y - lx * sn + lz * cs, r: s.rot + r, r0: s.rot + r }, o),
           ),
         );
-    const st = { staff: 1, pack: false, phone: false, uniform: brand };
+    // nobody works inside the stalls: a mascot greets people at the front instead (critters.ts)
     if (s.d.display === "vehicle") {
-      at(-26, 9, 0.45, st);
       if (i % 2) at(23, 27, Math.PI - 0.35, { talk: 0 });
-    } else {
-      at(-9.5, 1.2, 0, st);
-      if (i % 3 === 0) {
-        at(-6, 17, Math.PI + 0.5, { talk: 1 });
-        at(-0.4, 17.4, Math.PI - 0.7, { talk: 1 });
-      } else if (i % 3 === 1) at(8, 16.5, Math.PI, {});
-    }
+    } else if (i % 3 === 0) {
+      at(-6, 17, Math.PI + 0.5, { talk: 1 });
+      at(-0.4, 17.4, Math.PI - 0.7, { talk: 1 });
+    } else if (i % 3 === 1) at(-4, 16.5, Math.PI, {});
   });
-  if (brand)
-    for (const p of CROWD.stand)
-      if (p.uniform) {
-        p.col.shirt = pick([BR.C.navy], 0);
-        p.col.legs = pick(["#1f2937"], 0);
-      }
 }
 export const near2 = (p, R) => {
   const dx = p.x - P.x,
@@ -488,6 +479,16 @@ export function poseCrowd(list, t) {
   }
 }
 export function frameCrowd(t, dt) {
+  // visitors are switched off in /admin
+  if (!npcsOn()) {
+    if (CROWD.ready !== -1) poseCrowd([], t);
+    CROWD.ready = -1;
+    return;
+  }
+  if (CROWD.ready === -1) {
+    CROWD.ready = 0;
+    for (const p of CROWD.walk) p.fresh = 1;
+  }
   const w = CROWD.walk,
     first = !CROWD.ready;
   CROWD.ready = 1;

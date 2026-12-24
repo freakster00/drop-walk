@@ -5,7 +5,7 @@ import { beep, sfx } from "./audio";
 import { loadBrand } from "./brand";
 import { cam, zoomTo } from "./camera";
 import { catchFrame } from "./catch-game";
-import { crits, spawnCrit, SPECIES } from "./critters";
+import { crits, moodCrit, placeCrits, SPECIES } from "./critters";
 import { XP } from "./expo3d";
 import { angTo, FP, prepareFP, renderFP } from "./first-person";
 import { renderMap } from "./map-view";
@@ -120,22 +120,11 @@ function update(dt: number, now: number) {
     else if (Math.hypot(o.x - P.x, o.y - P.y) < 70) spinTotem(o);
   }
   spawnT -= dt;
-  if (spawnT <= 0 && crits.length < 7) {
-    spawnCrit();
-    spawnT = 4 + Math.random() * 5;
+  if (spawnT <= 0) {
+    placeCrits(now);
+    spawnT = 0.5;
   }
-  for (let i = crits.length - 1; i >= 0; i--) {
-    const c = crits[i];
-    if (now - c.born > 150000 && Math.hypot(c.x - P.x, c.y - P.y) > 500) {
-      crits.splice(i, 1);
-      continue;
-    }
-    const a = now * 0.0004 + c.ph,
-      nx = c.hx + Math.cos(a) * 6;
-    c.face = nx > c.x ? 1 : -1;
-    c.x = nx;
-    c.y = c.key = c.hy + Math.sin(a * 1.3) * 6;
-  }
+  for (const c of crits) moodCrit(c, now);
   for (let i = parts.length - 1; i >= 0; i--) {
     const p = parts[i];
     p.x += p.vx * dt;
@@ -213,7 +202,7 @@ export async function enter(host: HTMLElement) {
   await document.fonts.ready;
   const ok = await prepareFP(host);
   if (rt.started) return;
-  for (let i = crits.length; i < 4; i++) spawnCrit();
+  placeCrits(performance.now());
   rt.started = true;
   setView(ok);
   // draw the first frame before the backdrop goes, so there is no flash in between

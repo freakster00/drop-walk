@@ -782,8 +782,12 @@ export function renderFP(now: number, dt = 0) {
       continue;
     }
     o.g.position.set(c.x, 0, c.y);
-    o.g.rotation.y = Math.atan2(P.x - c.x, P.y - c.y);
-    poseMascot(o.g, SPECIES[c.sp].act, t + c.ph);
+    // looks down the path, and turns to greet the visitor when they come close
+    const dv = Math.hypot(P.x - c.x, P.y - c.y),
+      want = c.rot === undefined || dv < 220 ? Math.atan2(P.x - c.x, P.y - c.y) : c.rot,
+      turn = Math.atan2(Math.sin(want - o.g.rotation.y), Math.cos(want - o.g.rotation.y));
+    o.g.rotation.y += turn * Math.min(1, dt * 4);
+    poseMascot(o.g, c.act ?? SPECIES[c.sp].act, t + c.ph);
     o.ring.position.set(c.x, 1.4, c.y);
     const near = Math.hypot(c.x - P.x, c.y - P.y) < 260;
     o.ring.visible = o.say.visible = near;
