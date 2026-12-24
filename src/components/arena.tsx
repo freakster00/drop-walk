@@ -4,7 +4,7 @@ import * as engine from "@/engine";
 import { type Side, useBattle } from "@/lib/battle-store";
 import { giftOf, pairOf, teamsOf } from "@/lib/robowars";
 import { useUI } from "@/lib/ui-store";
-import { GiftIcon } from "./gift-icons";
+import { GiftIcon, giftName } from "./gift-icons";
 
 const num = (n: number) => n.toLocaleString("en-US");
 const paint = (t: Team) => ({ "--team": t.color, "--on": t.trim }) as CSSProperties;
@@ -98,7 +98,7 @@ function Feed() {
           <div key={f.id} className="ar-sent" style={paint(teams[f.side])}>
             <span>
               <b>{f.who}</b>
-              <small>sent {giftOf(f.gift)?.name}</small>
+              <small>sent {giftName(f.gift)}</small>
             </span>
             <GiftIcon id={f.gift} />
             {f.n > 1 && <em key={f.n}>x{f.n}</em>}
@@ -109,7 +109,7 @@ function Feed() {
         <div key={big.id + big.n} className="ar-big" style={paint(teams[big.side])}>
           <GiftIcon id={big.gift} />
           <span>
-            <b>{bigGift.name}</b>
+            <b>{giftName(big.gift)}</b>
             <small>
               {big.who} for {teams[big.side].name}
             </small>
@@ -170,13 +170,13 @@ function Tray({ side }: { side: Side }) {
             <button
               key={g.id}
               className={"ar-gift" + (g.big ? " big" : "") + (!open || coins < g.cost ? " off" : "")}
-              aria-label={`${g.name}, ${g.cost ? g.cost + " coins" : "free"}, ${g.points * (rush ? 2 : 1)} points`}
+              aria-label={`${giftName(g.id)}, ${g.cost ? g.cost + " coins" : "free"}, ${g.points * (rush ? 2 : 1)} points`}
               onClick={() => engine.sendGift(g.id)}
             >
               <span key={n} className={n ? "hop" : ""}>
                 <GiftIcon id={g.id} />
               </span>
-              <strong>{g.name}</strong>
+              <strong>{giftName(g.id)}</strong>
               <small>
                 {g.cost ? (
                   <>

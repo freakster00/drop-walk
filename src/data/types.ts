@@ -29,7 +29,7 @@ export type ExpoConfig = {
   event: {
     name: string;
     tagline: string;
-    /** Key of a pack in data/sponsors, or "" for none. */
+    /** The brand shown until one is picked in /admin. */
     sponsor: string;
     voting: { open: boolean; maxVotes: number };
     bookLinks: Link[];
@@ -38,13 +38,22 @@ export type ExpoConfig = {
   stalls: StallData[];
 };
 
-export type SponsorAd = { title: string; img?: string; right?: boolean; cans?: string[] };
+export type SponsorAd = { title: string; img?: string; right?: boolean; cans?: string[]; logo?: boolean };
 
 export type Sponsor = {
+  id: string;
   name: string;
+  /** Shown to visitors. Empty for a signed sponsor. */
   note: string;
+  /** Dark, main and accent colour. */
   colors: { navy: string; red: string; yellow: string };
-  /** Picture name -> file in /public. "logo", "mark" and "can" are required. */
+  /** What the logo sits on. */
+  paper: "light" | "dark";
+  /** Red Bull only: cans and the bull mascot. Other brands get pylons and the bear. */
+  cans?: boolean;
+  /** Picture name -> address. Without a "logo" the name is written instead. */
   images: Record<string, string>;
   ads: SponsorAd[];
+  /** Its stall at the entrance. */
+  stall: StallData;
 };

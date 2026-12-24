@@ -46,7 +46,7 @@ export const grad = (g, x, y, w, h, col) => {
   g.fillRect(x, y, w, h);
 };
 export function drawAd(g: G2, ad: Ad, x, y, w, h, t) {
-  if (!ad.text && ad.title && (ad.img || ad.cans)) {
+  if (!ad.text && ad.title && (ad.img || ad.cans || ad.logo)) {
     drawBrandAd(g, ad, x, y, w, h, t);
     return;
   }

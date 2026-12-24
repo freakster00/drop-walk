@@ -21,6 +21,15 @@ npm run lint && npm run typecheck
 | `src/engine/` | The world: 3D view, map, crowd, mascots, votes, input. `index.ts` is its public API |
 | `src/lib/ui-store.ts` | The only link from engine to React. Written on change, never per frame |
 
+## Brands and the admin page
+
+`/admin` manages sponsor brands: logo, colours, tagline, photos and the item on their stall.
+
+- **Go live** puts a brand on the main page. `/for/<brand>` always shows one brand, so each sponsor can get their own link.
+- Set `ADMIN_PASSWORD` (8 characters or more) in Vercel, then redeploy. Changing it signs everyone out.
+- Brands and pictures are kept in the same Redis as the votes. Uploads are shrunk in the browser first.
+- Red Bull has its own artwork in `src/data/sponsors/`. Ncell and BYD are starting points in `src/data/brands.ts` with approximate colours and no logo.
+
 ## Robo Wars
 
 A stadium off the avenue. Walk through its gate, or tap the Robo Wars card, to go in. Pick a team and send gifts; every gift and every hit pulls the score bar.

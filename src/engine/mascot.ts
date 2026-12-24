@@ -1,7 +1,20 @@
 import * as THREE from "three";
+import { brandNow } from "@/lib/theme";
+import { FUR, MUZZLE, paintBear, SHIRT, TRIM } from "./bear";
 import { SPECIES } from "./critters";
 
-/* The 3D mascot, sculpted from simple shapes with its front painted from public/mascot.webp. */
+const BULL = !!brandNow()?.cans;
+const bearCanvas = document.createElement("canvas");
+/** Repaints the bear once the brand's logo has loaded. */
+export function dressBear(logo?: Parameters<typeof paintBear>[1]) {
+  if (BULL) return;
+  bearCanvas.width = 900;
+  bearCanvas.height = 1200;
+  paintBear(bearCanvas.getContext("2d")!, logo);
+  if (MASCOT.tex) MASCOT.tex.needsUpdate = true;
+}
+
+/* The 3D mascot, sculpted from simple shapes with its front painted from public/mascot.webp (Red Bull) or bear.ts. */
 export const mascotImg = new Image();
 export const MASCOT: any = { h: 953, tex: null, mat: null, geo: null, R: null, failed: false };
 export function mascotAssets() {
@@ -9,13 +22,16 @@ export function mascotAssets() {
   // Shapes are laid out in photo pixels (900x1200, feet at y=1078) so every front vertex maps straight onto the photo.
   const CX = 447,
     FY = 1078,
-    RED = [0.8, 0.03, 0.07],
-    NAVY = [0.13, 0.17, 0.38],
-    WHITE = [0.93, 0.94, 0.97],
-    PINK = [0.98, 0.8, 0.73],
+    own = (hex: string) => new THREE.Color(hex).toArray(),
+    RED = BULL ? [0.8, 0.03, 0.07] : own(FUR),
+    NAVY = BULL ? [0.13, 0.17, 0.38] : own(brandNow()?.colors.navy ?? "#1e1b4b"),
+    WHITE = BULL ? [0.93, 0.94, 0.97] : own(SHIRT),
+    PINK = BULL ? [0.98, 0.8, 0.73] : own(MUZZLE),
     CREAM = [0.93, 0.91, 0.78],
-    GREY = [0.62, 0.63, 0.68],
-    BLUE = [0.16, 0.25, 0.5];
+    GREY = BULL ? [0.62, 0.63, 0.68] : NAVY,
+    BLUE = BULL ? [0.16, 0.25, 0.5] : NAVY,
+    CHEST = BULL ? NAVY : own(TRIM),
+    SOLE = BULL ? RED : [0.96, 0.97, 0.98];
   const shape = (px, py, pz, rx, ry, rz, o) => {
     const g = new THREE.SphereGeometry(1, o.seg || 28, o.rows || 22),
       p = g.attributes.position as THREE.BufferAttribute,
@@ -97,6 +113,7 @@ export function mascotAssets() {
       }
     return c.map(([x, y, r]) => shape(449 + s * x, y, -5, r, r, r, { seg: 12, rows: 8, col: CREAM }));
   };
+  const ear = (s) => [shape(447 + s * 118, 236, -8, 52, 54, 30, { seg: 18, rows: 12, col: RED }), shape(447 + s * 118, 240, 14, 31, 33, 18, { seg: 14, rows: 10, col: PINK })];
   const all = () => true;
   MASCOT.geo = {
     body: merge(
@@ -105,15 +122,15 @@ export function mascotAssets() {
           pow: 3,
           taper: 0.1,
           photo: (x, y) => y > 648 && y < 856,
-          col: (x, y) => (y < 680 ? NAVY : y < 702 ? RED : WHITE),
+          col: (x, y) => (y < 680 ? CHEST : y < 702 ? RED : WHITE),
         }),
         shape(444, 862, 0, 158, 62, 106, { pow: 2.6, col: NAVY }),
         shape(362, 890, 0, 80, 62, 88, { pow: 3.2, col: NAVY }),
         shape(538, 890, 0, 76, 62, 88, { pow: 3.2, col: NAVY }),
         shape(350, 945, 0, 44, 40, 46, { seg: 16, rows: 10, col: WHITE }),
         shape(540, 945, 0, 44, 40, 46, { seg: 16, rows: 10, col: WHITE }),
-        shape(328, 1006, 32, 83, 70, 112, { pow: 2.3, photo: all, col: (x, y) => (y > 1025 ? RED : NAVY) }),
-        shape(557, 1008, 32, 88, 70, 112, { pow: 2.3, photo: all, col: (x, y) => (y > 1025 ? RED : NAVY) }),
+        shape(328, 1006, 32, 83, 70, 112, { pow: 2.3, photo: all, col: (x, y) => (y > 1025 ? SOLE : NAVY) }),
+        shape(557, 1008, 32, 88, 70, 112, { pow: 2.3, photo: all, col: (x, y) => (y > 1025 ? SOLE : NAVY) }),
       ],
       CX,
       FY,
@@ -123,11 +140,10 @@ export function mascotAssets() {
         shape(451, 350, 0, 138, 150, 128, {
           pow: 2.5,
           photo: (x, y) => y < 414,
-          col: (x, y) => (y > 326 ? RED : x < 443 ? BLUE : GREY),
+          col: (x, y) => (y > (BULL ? 326 : 290) ? RED : x < 443 ? BLUE : GREY),
         }),
         shape(447, 525, 58, 190, 112, 118, { pow: 2.2, photo: all, col: PINK }),
-        ...horn(-1),
-        ...horn(1),
+        ...(BULL ? [...horn(-1), ...horn(1)] : [...ear(-1), ...ear(1)]),
       ],
       CX,
       600,
@@ -157,8 +173,9 @@ export function mascotAssets() {
       640,
     ),
   };
-  const tex = (MASCOT.tex = new THREE.Texture(mascotImg));
-  if (mascotImg.complete && mascotImg.naturalWidth) tex.needsUpdate = true;
+  if (!BULL && !bearCanvas.width) dressBear();
+  const tex = (MASCOT.tex = new THREE.Texture(BULL ? mascotImg : bearCanvas));
+  if (!BULL || (mascotImg.complete && mascotImg.naturalWidth)) tex.needsUpdate = true;
   else
     mascotImg.addEventListener("load", () => {
       tex.needsUpdate = true;
@@ -304,4 +321,5 @@ export function drawMascot(c: CanvasRenderingContext2D, sp, x, y, r, t, face = 1
   }
   c.restore();
 }
-mascotImg.src = "/mascot.webp";
+if (BULL) mascotImg.src = "/mascot.webp";
+else dressBear();

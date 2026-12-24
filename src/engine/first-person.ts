@@ -6,7 +6,7 @@ import { walkTo, spinTotem } from "./actions";
 import { crits, SPECIES } from "./critters";
 import { canvas, F, line, poly } from "./draw";
 import { buildExpo3D, frameExpo3D, XP } from "./expo3d";
-import { adAt, realStalls } from "./layout";
+import { adAt, titleStall } from "./layout";
 import { drawMini } from "./map-view";
 import { makeMascot, poseMascot } from "./mascot";
 import { floaters, parts } from "./particles";
@@ -293,7 +293,7 @@ async function build(host: HTMLElement) {
     return g;
   }
   const routeMat = new THREE.MeshBasicMaterial({
-    color: BR.on ? 0xd40d3e : 0xff6b4a,
+    color: BR.on ? BR.C.red : 0xff6b4a,
     side: THREE.DoubleSide,
     polygonOffset: true,
     polygonOffsetFactor: -2,
@@ -624,7 +624,7 @@ export function fpTap(sx: number, sy: number) {
     }
     if (u.ad) {
       const a = adAt(u.ad.ch, performance.now() / 1000);
-      const sp = a.stall || (BR.on && realStalls.find((s) => s.d.model === "can"));
+      const sp = a.stall || titleStall;
       if (sp) showStall(sp);
       else toast(a.title);
       return;

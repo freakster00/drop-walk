@@ -1,22 +1,34 @@
 import * as THREE from "three";
-import { EXPO } from "@/data/expo";
-import { getSponsor } from "@/data/sponsors";
 import type { SponsorAd } from "@/data/types";
-import { fitText } from "./draw";
+import { atMost } from "@/lib/color";
+import { brandNow } from "@/lib/theme";
+import { F, fitText } from "./draw";
 import { glowMat3 } from "./materials";
+import { dressBear } from "./mascot";
 import { pics } from "./models";
 import { matAt, makePool } from "./pools";
 import { stalls, gantries, EV } from "./layout";
 import { inBuilding, nearestOnRoute, totems } from "./world";
 
-/* Sponsor branding: shared texture atlas, ads and the giant cans. */
-const pack = getSponsor(EXPO.event.sponsor);
+/* Sponsor branding: shared texture atlas, ads, and the giant cans or logo pylons. */
+const pack = brandNow(),
+  C = pack?.colors ?? { navy: "#1e1b4b", red: "#ff5a3c", yellow: "#ffc21a" },
+  darkPaper = pack?.paper === "dark";
+type Pic = HTMLImageElement | HTMLCanvasElement;
 export const BR = {
   on: !!pack,
   ver: 0,
   seen: -1,
-  im: {} as Record<string, HTMLImageElement>,
-  C: pack?.colors ?? { navy: "#00162B", red: "#D40D3E", yellow: "#FBCA07" },
+  /** Red Bull only: cans on show. */
+  cans: !!pack?.cans,
+  im: {} as Record<string, Pic>,
+  C,
+  /** What the logo sits on, the text colour for it, and a stripe colour that shows up on it. */
+  paper: darkPaper ? C.navy : "#ffffff",
+  ink: darkPaper ? "#ffffff" : C.navy,
+  edge: darkPaper ? C.red : C.navy,
+  /** The main colour, dark enough for white text. */
+  bar: atMost(C.red, 0.3),
   ads: (pack?.ads ?? []) as SponsorAd[],
   cg: null as THREE.BufferGeometry | null,
   cm: null as THREE.Material | null,
@@ -26,28 +38,47 @@ export const BR = {
   at: null as THREE.CanvasTexture | null,
 };
 const asked = new Set<string>();
+/** The pictures the stalls themselves need. */
+const FIRST = pack?.cans ? ["logo", "mark", "can"] : ["logo"];
+const got = (k: string, i: Pic) => {
+  BR.im[k] = i;
+  BR.ver++;
+  if (k === "logo") dressBear(i);
+};
+/** The brand name in place of a logo that is missing or does not load. */
+function writeLogo() {
+  const c = document.createElement("canvas");
+  c.width = 900;
+  c.height = 260;
+  const g = c.getContext("2d")!;
+  g.fillStyle = darkPaper ? "#ffffff" : BR.bar;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  fitText(g, pack!.name, 450, 142, 860, 220);
+  got("logo", c);
+}
 /** Downloads sponsor pictures: the stall branding first, everything the ad screens need once inside. */
 export function loadBrand(all: boolean) {
+  if (pack && !pack.images.logo && !BR.im.logo) writeLogo();
   for (const [k, src] of Object.entries(pack?.images ?? {})) {
-    if (asked.has(k) || (!all && !["logo", "mark", "can"].includes(k))) continue;
+    if (asked.has(k) || (!all && !FIRST.includes(k))) continue;
     asked.add(k);
     const i = new Image();
     i.decoding = "async";
-    i.onload = () => {
-      BR.im[k] = i;
-      BR.ver++;
-    };
+    i.onload = () => got(k, i);
+    if (k === "logo") i.onerror = writeLogo;
     i.src = src;
   }
 }
-const BF = `"Bull VAR Text","Helvetica Neue",Arial,sans-serif`;
+// read when drawing: draw.ts and this file import each other
+const brandFont = () => (pack?.cans ? `"Bull VAR Text","Helvetica Neue",Arial,sans-serif` : F);
 // draws a picture inside a box without stretching it
 export function fitIm(g, k, x, y, w, h) {
-  const i = BR.im[k];
+  const i = BR.im[k] ?? (k === "mark" ? BR.im.logo : undefined);
   if (!i) return;
-  const r = Math.min(w / i.naturalWidth, h / i.naturalHeight),
-    a = i.naturalWidth * r,
-    b = i.naturalHeight * r;
+  const r = Math.min(w / i.width, h / i.height),
+    a = i.width * r,
+    b = i.height * r;
   g.drawImage(i, x + (w - a) / 2, y + (h - b) / 2, a, b);
 }
 export function slant(g, x, y, w, h, a, b) {
@@ -62,44 +93,48 @@ export function slant(g, x, y, w, h, a, b) {
   g.fill();
 }
 export function drawBrandAtlas(g) {
-  const N = BR.C.navy,
+  const N = BR.edge,
+    W = BR.C.navy,
     R = BR.C.red,
     SV = "#dfe5ec";
   g.clearRect(0, 0, 1024, 1024);
-  g.fillStyle = "#fff";
+  g.fillStyle = BR.paper;
   g.fillRect(0, 0, 1024, 192);
   g.fillStyle = N;
   g.fillRect(0, 0, 1024, 14);
   g.fillRect(0, 178, 1024, 14);
   fitIm(g, "logo", 60, 30, 904, 132);
-  slant(g, 0, 192, 512, 374, N, SV);
-  g.fillStyle = "#fff";
+  slant(g, 0, 192, 512, 374, W, SV);
+  g.fillStyle = BR.paper;
   g.fillRect(0, 310, 512, 138);
   g.fillStyle = R;
   g.fillRect(0, 302, 512, 8);
   g.fillRect(0, 448, 512, 8);
   fitIm(g, "logo", 30, 325, 452, 108);
-  g.fillStyle = "#fff";
+  g.fillStyle = BR.paper;
   g.fillRect(512, 192, 512, 192);
   g.fillStyle = N;
   g.fillRect(512, 192, 512, 26);
   g.fillRect(512, 358, 512, 26);
   fitIm(g, "logo", 540, 228, 456, 120);
-  g.fillStyle = "#fff";
+  g.fillStyle = BR.paper;
   g.fillRect(512, 384, 512, 300);
   g.fillStyle = N;
   g.fillRect(512, 384, 512, 24);
   g.fillRect(512, 660, 512, 24);
   fitIm(g, "mark", 540, 418, 456, 232);
-  slant(g, 512, 684, 160, 340, N, SV);
-  fitIm(g, "can", 524, 706, 136, 296);
+  slant(g, 512, 684, 160, 340, W, SV);
+  if (BR.cans) fitIm(g, "can", 524, 706, 136, 296);
+  else {
+    g.fillStyle = BR.paper;
+    g.fillRect(512, 780, 160, 130);
+    fitIm(g, "logo", 522, 790, 140, 110);
+  }
   // welcome arch
-  g.fillStyle = "#fff";
+  g.fillStyle = BR.paper;
   g.fillRect(0, 566, 512, 128);
-  g.fillStyle = N;
-  g.fillRect(0, 694, 512, 0);
   fitIm(g, "logo", 20, 576, 472, 64);
-  g.fillStyle = N;
+  g.fillStyle = BR.ink;
   g.textAlign = "center";
   g.textBaseline = "middle";
   fitText(g, "Welcome to " + EV.name, 256, 668, 470, 32);
@@ -139,12 +174,22 @@ export function drawBrandAd(g, ad, x, y, w, h, t) {
       ),
     );
   }
+  if (ad.logo) {
+    slant(g, x + w * 0.3, y, w * 0.7, h, N, BR.C.red);
+    g.fillStyle = N;
+    g.fillRect(x, y, w * 0.31, h);
+    g.fillStyle = BR.paper;
+    g.beginPath();
+    g.roundRect(x + w * 0.52, y + h * 0.2, w * 0.43, h * 0.6, h * 0.05);
+    g.fill();
+    fitIm(g, "logo", x + w * 0.55, y + h * 0.25 + Math.sin(t * 2) * h * 0.012, w * 0.37, h * 0.5);
+  }
   g.fillStyle = "#fff";
   g.textAlign = "left";
   g.textBaseline = "alphabetic";
   const f = h * (ad.title.length > 30 ? 0.105 : 0.135),
     tx = x + w * (ad.right ? 0.55 : 0.05);
-  g.font = "700 " + f + "px " + BF;
+  g.font = "700 " + f + "px " + brandFont();
   let ln = "",
     ly = y + h * 0.27;
   for (const q of ad.title.split(" ")) {
@@ -156,7 +201,13 @@ export function drawBrandAd(g, ad, x, y, w, h, t) {
     ln += q + " ";
   }
   g.fillText(ln, tx, ly);
-  g.fillStyle = "#fff";
+  if (ad.logo) {
+    g.fillStyle = BR.C.yellow;
+    g.fillRect(tx, y + h * 0.84, w * 0.16, h * 0.03);
+    g.restore();
+    return;
+  }
+  g.fillStyle = BR.paper;
   g.beginPath();
   g.roundRect(tx, y + h * 0.79, w * 0.36, h * 0.145, h * 0.02);
   g.fill();
@@ -205,7 +256,7 @@ let canDone = false,
 export function refreshBrand() {
   if (BR.seen === BR.ver) return;
   BR.seen = BR.ver;
-  canMat();
+  if (BR.cans) canMat();
   if (BR.im.can && !canDone) {
     canDone = true;
     BR.cc.fillStyle = "#c9d1db";
@@ -219,11 +270,42 @@ export function refreshBrand() {
         s.tex = null;
       }
   }
-  if (BR.at && BR.im.logo && BR.im.mark && BR.im.can && !atlasDone) {
+  if (BR.at && FIRST.every((k) => BR.im[k]) && !atlasDone) {
     atlasDone = true;
     drawBrandAtlas(BR.ag);
     BR.at.needsUpdate = true;
+    if (pylon) drawPylon();
   }
+}
+// a standing sign with the logo, where Red Bull has giant cans
+let pylon: { g: CanvasRenderingContext2D; t: THREE.CanvasTexture } | null = null;
+function drawPylon() {
+  const { g, t } = pylon!;
+  slant(g, 0, 0, 320, 768, BR.C.navy, BR.C.red);
+  g.fillStyle = BR.C.yellow;
+  g.fillRect(0, 0, 320, 14);
+  g.fillStyle = BR.paper;
+  g.fillRect(0, 120, 320, 220);
+  fitIm(g, "logo", 22, 140, 276, 180);
+  g.fillStyle = BR.C.navy;
+  g.fillRect(0, 740, 320, 28);
+  t.needsUpdate = true;
+}
+function pylonGeo() {
+  const g = new THREE.BoxGeometry(0.42, 1, 0.12).translate(0, 0.5, 0),
+    uv = g.attributes.uv;
+  // the four thin sides take one flat colour
+  for (let i = 0; i < 16; i++) uv.setXY(i, 0.5, 0.01);
+  return g;
+}
+function pylonMat() {
+  const c = document.createElement("canvas");
+  c.width = 320;
+  c.height = 768;
+  pylon = { g: c.getContext("2d")!, t: new THREE.CanvasTexture(c) };
+  pylon.t.anisotropy = 4;
+  drawPylon();
+  return new THREE.MeshBasicMaterial({ map: pylon.t });
 }
 export function brandCans(scene, coarse) {
   // counters, podium corners and giant cans in the gaps beside the arches
@@ -265,6 +347,8 @@ export function brandCans(scene, coarse) {
         l.push({ x, y, mx: matAt(x, 0, y, o.rot + Math.PI, 38) });
       }
     }
-  makePool(scene, canGeo(), canMat(), l, coarse ? 620 : 900, !coarse);
-  makePool(scene, canGeo(), canMat(), tiny, 190);
+  const geo = BR.cans ? canGeo() : pylonGeo(),
+    mat = BR.cans ? canMat() : pylonMat();
+  makePool(scene, geo, mat, l, coarse ? 620 : 900, !coarse);
+  makePool(scene, geo, mat, tiny, 190);
 }

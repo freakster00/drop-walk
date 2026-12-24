@@ -147,15 +147,15 @@ function paintFloor() {
     g.stroke();
   }
   // centre circle
-  g.fillStyle = "#eef2f7";
+  g.fillStyle = BR.on ? BR.paper : "#eef2f7";
   g.beginPath();
   g.arc(m, m, 158, 0, 7);
   g.fill();
   g.lineWidth = 12;
   g.strokeStyle = BR.on ? BR.C.red : "#ff5a3c";
   g.stroke();
-  if (BR.on && BR.im.mark) fitIm(g, "mark", m - 120, m - 100, 240, 140);
-  g.fillStyle = NAVY;
+  if (BR.on && BR.im.logo) fitIm(g, "mark", m - 120, m - 100, 240, 140);
+  g.fillStyle = BR.on ? BR.ink : NAVY;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.font = "700 46px " + F;
@@ -164,10 +164,10 @@ function paintFloor() {
 }
 function paintRibbon() {
   const g = ribbon.g;
-  g.fillStyle = "#fff";
+  g.fillStyle = BR.paper;
   g.fillRect(0, 0, 1024, 64);
   if (BR.on) fitIm(g, "logo", 20, 8, 320, 48);
-  g.fillStyle = BR.on ? BR.C.navy : "#312e9c";
+  g.fillStyle = BR.on ? (BR.paper === BR.C.navy ? BR.bar : BR.C.navy) : "#312e9c";
   g.fillRect(360, 0, 664, 64);
   g.fillStyle = "#fff";
   g.textAlign = "center";

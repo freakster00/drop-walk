@@ -1,6 +1,5 @@
 import { useDeferredValue, useState } from "react";
-import { EXPO } from "@/data/expo";
-import { getSponsor } from "@/data/sponsors";
+import { brandNow } from "@/lib/theme";
 import * as engine from "@/engine";
 import { Modal } from "./modal";
 
@@ -10,7 +9,7 @@ const TABS = [
   ["partner", "Partners"],
   ["vehicle", "Vehicles"],
 ] as const;
-const note = getSponsor(EXPO.event.sponsor)?.note;
+const note = brandNow()?.note;
 const rows = engine.realStalls.map((s) => ({
   s,
   kind: engine.kindOf(s.d),

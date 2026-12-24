@@ -132,7 +132,7 @@ export function drawVoteScreen(g, w, h, t) {
   if (BR.on) {
     g.fillStyle = BR.C.navy;
     g.fillRect(0, 0, w, h);
-    g.fillStyle = "#fff";
+    g.fillStyle = BR.paper;
     g.fillRect(w - 330, h - 62, 330, 62);
     fitIm(g, "logo", w - 315, h - 56, 300, 50);
   } else grad(g, 0, 0, w, h, "#312e9c");
@@ -160,7 +160,7 @@ export function drawVoteScreen(g, w, h, t) {
     g.beginPath();
     g.roundRect(28, y, w - 56, 58, 16);
     g.fill();
-    g.fillStyle = BR.on ? BR.C.red : mix(r.s.d.color, "#ffffff", 0.12);
+    g.fillStyle = BR.on ? BR.bar : mix(r.s.d.color, "#ffffff", 0.12);
     if (r.n) {
       g.beginPath();
       g.roundRect(28, y, Math.max(70, ((w - 56) * V.show[id]) / max), 58, 16);

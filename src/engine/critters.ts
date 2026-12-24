@@ -1,10 +1,11 @@
+import { brandNow } from "@/lib/theme";
 import { nearStall } from "./layout";
 import { P } from "./player";
 import { inBuilding, segPos, segs } from "./world";
 import type { Critter } from "./types";
 
 /* Mascots hiding along the route. */
-export const SPECIES = [
+const SPECIES_ALL = [
   { n: "Hii Toro", act: "wave", say: "Hii! 👋", w: 30, base: 0.6, txt: "Waves hii to everyone on the route." },
   { n: "Clappy Toro", act: "clap", say: "Well done!", w: 28, base: 0.55, txt: "Claps for every step you walk." },
   { n: "Namaste Toro", act: "bow", say: "Namaste!", w: 18, base: 0.45, txt: "Bows politely, then waves." },
@@ -12,6 +13,8 @@ export const SPECIES = [
   { n: "Jumping Toro", act: "cheer", say: "Woohoo!", w: 7, base: 0.32, txt: "Jumps with both arms in the air." },
   { n: "Spinning Toro", act: "spin", say: "Watch this!", w: 3, base: 0.22, txt: "Very rare. Shows off with a spin." },
 ];
+// Toro is Red Bull's bull
+export const SPECIES = brandNow()?.cans ? SPECIES_ALL : SPECIES_ALL.map((s) => ({ ...s, n: s.n.replace("Toro", "Buddy") }));
 export const wsum = SPECIES.reduce((a, s) => a + s.w, 0);
 export function pickSp() {
   let r = Math.random() * wsum;

@@ -1,4 +1,5 @@
-import type { Gift } from "@/data/robowars";
+import { type Gift, GIFTS } from "@/data/robowars";
+import { brandNow } from "@/lib/theme";
 
 /* Gift pictures. Decorative: the buttons carry the names. */
 const box = (body: string, lid: string, bow: string) => (
@@ -9,6 +10,33 @@ const box = (body: string, lid: string, bow: string) => (
     <path d="M24 14c-3-9-14-9-13-3 .6 3 7 3 13 3zm0 0c3-9 14-9 13-3-.6 3-7 3-13 3z" fill="none" stroke={bow} strokeWidth="3.4" strokeLinejoin="round" />
   </>
 );
+// the can and the bull belong to Red Bull; other brands get these
+const OTHER: Record<string, { name: string; art: React.ReactNode }> = {
+  can: {
+    name: "Power cell",
+    art: (
+      <>
+        <rect x="19" y="4" width="10" height="6" rx="2" fill="#cbd5e1" />
+        <rect x="11" y="9" width="26" height="35" rx="5" fill="#16a34a" />
+        <path d="M11 32h26v7a5 5 0 0 1-5 5H16a5 5 0 0 1-5-5z" fill="#14532d" />
+        <path d="m26 14-9 13h6l-2 10 10-13h-6z" fill="#fde047" />
+      </>
+    ),
+  },
+  bull: {
+    name: "Mega charge",
+    art: (
+      <>
+        <circle cx="24" cy="24" r="20" fill="#7c3aed" />
+        <circle cx="24" cy="24" r="14" fill="#a78bfa" />
+        <path d="M27 5 11 27h10l-3 17 19-24H26z" fill="#fde047" stroke="#4c1d95" strokeWidth="2" strokeLinejoin="round" />
+      </>
+    ),
+  },
+};
+const swap = (id: string) => (brandNow()?.cans ? undefined : OTHER[id]);
+export const giftName = (id: string) => swap(id)?.name ?? GIFTS.find((g) => g.id === id)?.name;
+
 const ART: Record<Gift["id"], React.ReactNode> = {
   cheer: (
     <>
@@ -65,6 +93,6 @@ const ART: Record<Gift["id"], React.ReactNode> = {
 };
 export const GiftIcon = ({ id }: { id: string }) => (
   <svg aria-hidden viewBox="0 0 48 48" className="gift-ico">
-    {ART[id as Gift["id"]]}
+    {swap(id)?.art ?? ART[id as Gift["id"]]}
   </svg>
 );

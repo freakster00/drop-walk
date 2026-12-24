@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { angTo, FP } from "./first-person";
 import { BR } from "./brand";
+import { mix } from "./draw";
 import { realStalls, stalls } from "./layout";
 import { glowMat3 } from "./materials";
 import { Build } from "./models";
@@ -13,7 +14,8 @@ export const CROWD: any = {};
 export function buildCrowd(scene, coarse) {
   const W1 = "#ffffff",
     mat = glowMat3(new THREE.MeshLambertMaterial({ vertexColors: true }), ".2"),
-    brand = BR.on;
+    brand = BR.on,
+    TONE = BR.cans ? "#1b3a66" : mix(BR.C.navy, "#ffffff", 0.18);
   const cap = (b, r1, r2, L, col) =>
     b
       .cyl(r1, r2, L, col, 0, -L / 2, 0)
@@ -58,10 +60,10 @@ export function buildCrowd(scene, coarse) {
     fore: cap(Build(2), 0.42, 0.34, 2.5, W1).ball(0.46, 0.62, 0.34, W1, 0, -3, 0.05),
     pack: Build(2).box(2.5, 3.5, 1.2, W1, 0, 2.9, -1.75).box(1.9, 1.5, 0.5, "#c9ced6", 0, 2.2, -2.5),
     pass: Build(1)
-      .bar([-0.7, 5, 0.95], [0, 3.2, 1.5], 0.07, "#D40D3E")
-      .bar([0.7, 5, 0.95], [0, 3.2, 1.5], 0.07, "#D40D3E")
+      .bar([-0.7, 5, 0.95], [0, 3.2, 1.5], 0.07, BR.C.red)
+      .bar([0.7, 5, 0.95], [0, 3.2, 1.5], 0.07, BR.C.red)
       .box(1, 1.25, 0.12, W1, 0, 2.6, 1.55)
-      .box(0.7, 0.3, 0.14, "#00162B", 0, 2.8, 1.57),
+      .box(0.7, 0.3, 0.14, BR.C.navy, 0, 2.8, 1.57),
     phone: Build(1).box(0.55, 1.05, 0.12, "#0b1018", 0, -3.5, 0.42),
   };
   const per: Record<string, number> = { thigh: 2, shin: 2, shoe: 2, arm: 2, fore: 2 },
@@ -78,13 +80,13 @@ export function buildCrowd(scene, coarse) {
   }
   const pal = {
     shirt: brand
-      ? ["#D40D3E", "#f8fafc", "#1b3a66", "#FBCA07", "#94a3b8", "#0f766e", "#334155", "#f1f5f9", "#b45309"]
+      ? [BR.C.red, "#f8fafc", TONE, BR.C.yellow, "#94a3b8", "#0f766e", "#334155", "#f1f5f9", "#b45309"]
       : ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#ec4899", "#f8fafc", "#8b5cf6", "#334155"],
     legs: ["#1e293b", "#334155", "#27408b", "#57534e", "#1f2937", "#8a7a5c"],
     skin: ["#c98d63", "#e0a97f", "#a86d45", "#f0c39c", "#8a5636"],
     hair: ["#17120f", "#2b1b12", "#3b2a1d", "#0d0d10"],
-    shoe: ["#f8fafc", "#1f2937", "#D40D3E", "#475569"],
-    pack: ["#1f2937", "#D40D3E", "#1b3a66", "#3f6212"],
+    shoe: ["#f8fafc", "#1f2937", BR.C.red, "#475569"],
+    pack: ["#1f2937", BR.C.red, TONE, "#3f6212"],
   };
   const c = new THREE.Color(),
     pick = (a, q) => {
@@ -155,7 +157,7 @@ export function buildCrowd(scene, coarse) {
   if (brand)
     for (const p of CROWD.stand)
       if (p.uniform) {
-        p.col.shirt = pick(["#00162B"], 0);
+        p.col.shirt = pick([BR.C.navy], 0);
         p.col.legs = pick(["#1f2937"], 0);
       }
 }

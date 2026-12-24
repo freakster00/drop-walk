@@ -2,6 +2,7 @@
   --ink: #17324d;
   --panel: rgba(255, 255, 255, 0.92);
   --accent: #ff5a3c;
+  --on-accent: #fff;
   --blue: #2f80ff;
   --gold: #ffc21a;
 }
@@ -452,7 +453,7 @@ button:focus-visible {
   padding: 14px;
   border-radius: 18px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   font-size: 17px;
 }
@@ -1088,11 +1089,6 @@ button:focus-visible {
     bottom: 152px;
   }
 }
-.brand {
-  --accent: #d40d3e;
-  --blue: #00162b;
-  --gold: #fbca07;
-}
 #loading {
   position: fixed;
   inset: 0;
@@ -1162,7 +1158,8 @@ button:focus-visible {
   border-radius: 6px;
   font-size: 12px;
   font-style: normal;
-  background: #d40d3e;
+  color: var(--on-accent);
+  background: var(--accent);
 }
 #robo > span {
   display: block;
@@ -1769,6 +1766,7 @@ button:focus-visible {
   margin-bottom: 14px;
 }
 .cu-gear {
+  stroke: var(--accent);
   transform-origin: 60px 60px;
   animation: cu-spin 1.5s 0.5s cubic-bezier(0.6, 0, 0.3, 1) infinite;
 }

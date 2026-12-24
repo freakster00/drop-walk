@@ -184,6 +184,8 @@ export async function buildExpo3D(scene: THREE.Scene, coarse: boolean) {
     if (veh) {
       m.position.set(0, 4.4, 4);
       if (["scooter", "motorbike", "ebike", "charger"].includes(s.d.model!)) m.scale.setScalar(1.35);
+      // small things such as a phone fill the turntable too
+      else if (s.d.model !== "can" && !["car", "suv", "rickshaw"].includes(s.d.model!)) m.scale.setScalar(2.6);
     } else m.position.set(10, 9.5, 3);
     s.g = g;
     const h = new THREE.Mesh(hitG[String(veh)], hitM);

@@ -1,6 +1,5 @@
 import type { Sponsor } from "../types";
 import { redbull } from "./redbull";
 
-const packs: Record<string, Sponsor> = { redbull };
-
-export const getSponsor = (id: string): Sponsor | null => packs[id] ?? null;
+/** Brands with their own artwork in the code. Everything else is made in /admin. */
+export const PACKS: Record<string, Sponsor> = { redbull };

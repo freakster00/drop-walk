@@ -1,7 +1,7 @@
 import { BR } from "./brand";
 import { cam, spriteScale, w2s } from "./camera";
 import { crits } from "./critters";
-import { drawAvatar, drawBuilding, drawTotem, drawTree, F, line, poly } from "./draw";
+import { drawAvatar, drawBuilding, drawTotem, drawTree, F, line, mix, poly } from "./draw";
 import { FP } from "./first-person";
 import { boards, gantries, realStalls, stalls, VISITED } from "./layout";
 import { drawMascot } from "./mascot";
@@ -208,7 +208,7 @@ function paintGround(c: G2, z: number) {
     line(c, pl);
     c.stroke();
   }
-  c.strokeStyle = BR.on ? "#8f0829" : "#c7351d";
+  c.strokeStyle = BR.on ? mix(BR.C.red, "#000000", 0.33) : "#c7351d";
   c.lineWidth = 30;
   for (const pl of ROUTES) {
     line(c, pl);

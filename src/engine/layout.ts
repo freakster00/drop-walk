@@ -1,5 +1,6 @@
 import { EXPO } from "@/data/expo";
 import type { StallData } from "@/data/types";
+import { brandNow } from "@/lib/theme";
 import { BR } from "./brand";
 import { mix } from "./draw";
 import { SV } from "./save";
@@ -12,7 +13,9 @@ export const VISITED: Record<string, number> = SV.stamps || {};
 export const stalls: Stall[] = [],
   gantries: Gantry[] = [],
   boards: Board[] = [];
-export const stallData = EXPO.stalls.filter((s) => s && s.id && s.name);
+const title = brandNow()?.stall;
+/** Every booked stall, with the title sponsor first, at the entrance. */
+export const stallData = [...(title ? [title] : []), ...EXPO.stalls].filter((s) => s && s.id && s.name);
 export const kindOf = (s: StallData) => (s.free ? "free" : s.display === "vehicle" ? "vehicle" : s.type);
 export const KIND: Record<string, string> = {
   student: "Student project",
@@ -166,7 +169,7 @@ export const KIND: Record<string, string> = {
         tagline: "This space is open",
         icon: "✨",
         color: "#64748b",
-        model: EV.sponsor ? "can" : "card",
+        model: brandNow()?.cans ? "can" : "card",
         about: "This stall is free. Show your student project or bring your brand to the expo.",
         links: EV.bookLinks,
         by: EV.name,
@@ -237,6 +240,7 @@ if (!ADS.length) ADS.push({ title: EV.name, text: EV.tagline, icon: "🎉", colo
     ADS.push(...st.splice(0, 3));
   }
 }
+export const titleStall = realStalls.find((s) => s.d === title);
 export const adAt = (ch: number, t: number): Ad => {
   const l: Ad[] = BR.on && BR.ads.length ? BR.ads : ADS;
   return l[(Math.floor(t / 6) + ch * 2) % l.length];

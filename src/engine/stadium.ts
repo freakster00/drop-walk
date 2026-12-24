@@ -3,7 +3,7 @@ import { TEAMS } from "@/data/robowars";
 import { clockAt, pairOf } from "@/lib/robowars";
 import { serverNow } from "@/lib/server-clock";
 import { BR, fitIm } from "./brand";
-import { canvas, F, fitText } from "./draw";
+import { canvas, F, fitText, mix } from "./draw";
 import { XP } from "./expo3d";
 import { glowMat3 } from "./materials";
 import { Build } from "./models";
@@ -62,7 +62,7 @@ export function buildStadium(scene: THREE.Scene, coarse: boolean) {
   const glow = t.createRadialGradient(128, 150, 6, 128, 150, 190);
   glow.addColorStop(0, "#fff3c4");
   glow.addColorStop(0.12, "#ffb020");
-  glow.addColorStop(0.4, "#8f0829");
+  glow.addColorStop(0.4, mix(BR.C.red, "#000000", 0.33));
   glow.addColorStop(1, "#050b16");
   t.fillStyle = glow;
   t.fillRect(0, 0, 256, 256);
@@ -99,10 +99,10 @@ function paint() {
   g.fillRect(0, 0, 1024, 480);
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillStyle = "#fff";
+  g.fillStyle = BR.paper;
   g.fillRect(0, 0, 1024, 196);
   if (BR.on) fitIm(g, "mark", 24, 14, 250, 168);
-  g.fillStyle = BR.C.navy;
+  g.fillStyle = BR.ink;
   fitText(g, "ROBO WARS", BR.on ? 640 : 512, 104, BR.on ? 700 : 940, 128);
   [a, b].forEach((q, i) => {
     g.fillStyle = q.color;
