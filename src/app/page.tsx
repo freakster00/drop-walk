@@ -3,13 +3,7 @@ import { EXPO } from "@/data/expo";
 import { getSponsor } from "@/data/sponsors";
 
 export default function Page() {
-  const { name, tagline, sponsor } = EXPO.event;
+  const { name, sponsor } = EXPO.event;
   const pack = getSponsor(sponsor);
-  return (
-    <Expo
-      name={name}
-      tagline={tagline}
-      sponsor={pack && { name: pack.name, logo: pack.images.logo, note: pack.note }}
-    />
-  );
+  return <Expo name={name} branded={!!pack} note={pack?.note} />;
 }

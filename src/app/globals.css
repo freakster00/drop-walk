@@ -456,53 +456,6 @@ button:focus-visible {
   font-weight: 700;
   font-size: 17px;
 }
-#splash {
-  background: radial-gradient(circle at 50% 30%, #bff3c4, #6cc77a 70%);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 20px;
-}
-#splash.off {
-  display: none;
-}
-#splash h1 {
-  font-size: clamp(36px, 8vw, 64px);
-  line-height: 1;
-  margin: 0;
-  color: #fff;
-  text-shadow:
-    0 5px 0 #2d8a46,
-    0 10px 24px rgba(0, 0, 0, 0.2);
-  font-weight: 700;
-}
-#splash p {
-  max-width: 460px;
-  margin: 14px auto 22px;
-  font-size: 17px;
-  color: #17324d;
-}
-#go {
-  padding: 16px 40px;
-  border-radius: 40px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 700;
-  box-shadow: 0 6px 0 #b8331b;
-  animation: bob 1.4s ease-in-out infinite;
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-#splashCv {
-  width: 220px;
-  height: 170px;
-  display: block;
-  margin: 0 auto;
-}
 
 #visit {
   position: fixed;
@@ -1129,44 +1082,56 @@ button:focus-visible {
     bottom: 152px;
   }
 }
-#spLogo {
-  display: none;
-}
-#spNote {
-  display: block;
-  margin-top: 22px;
-  font-size: 13px;
-  opacity: 0.85;
-}
 .brand {
   --accent: #d40d3e;
   --blue: #00162b;
   --gold: #fbca07;
 }
-.brand #spLogo[src] {
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  /* the same sky and grass as the 3D view, so the world fades in rather than replacing a screen */
+  background: linear-gradient(#aedcff 47%, #7fcf86 47%);
+}
+#loading h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+#loading button {
+  padding: 14px 24px;
+  font-weight: 700;
+}
+#loading small {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  font-size: 13px;
+}
+#loadBar {
+  width: 180px;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #fff 35%, var(--accent) 50%, #fff 65%) 0 0 / 300% 100%;
+  animation: load 1.2s linear infinite;
+}
+@keyframes load {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+#dirNote {
   display: block;
-  width: min(340px, 80%);
-  height: auto;
-  margin: 0 auto 16px;
-  background: #fff;
-  padding: 14px 22px;
-  border-radius: 12px;
-}
-.brand #splash {
-  background: linear-gradient(112deg, #00162b 0 58%, #12325c 58.1%);
-}
-.brand #splash h1 {
-  text-shadow: none;
-}
-.brand #splash p,
-.brand #spNote {
-  color: #fff;
-}
-.brand #go {
-  box-shadow: 0 6px 0 #8f0829;
-}
-#go:disabled {
-  animation: none;
-  opacity: 0.85;
-  cursor: progress;
+  padding: 12px 8px;
+  color: #4b6178;
 }

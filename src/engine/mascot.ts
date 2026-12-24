@@ -257,7 +257,7 @@ export function poseMascot(root, act, t) {
   u.armL.rotation.set(fl, 0, -l);
   u.armR.rotation.set(fr, 0, r);
 }
-// Renders the same 3D mascot into the 2D canvases (map, catch screen, log, splash).
+// Renders the same 3D mascot into the 2D canvases (map, catch screen, log).
 export function mascotShot(act, t, face) {
   const Q = MASCOT;
   if (Q.failed) return null;

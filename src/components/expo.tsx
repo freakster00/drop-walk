@@ -4,16 +4,16 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useUI } from "@/lib/ui-store";
 
-// The engine and the in-game UI share a chunk that loads after the welcome screen is on the page.
-const loadEngine = () => import("@/engine");
-const GameUI = dynamic(() => import("./game-ui"), { ssr: false });
+// The engine and the in-game UI load as their own chunks, straight after the page paints.
+const loadUI = () => import("./game-ui");
+const GameUI = dynamic(loadUI, { ssr: false });
 
-type Props = { name: string; tagline: string; sponsor: { name: string; logo: string; note: string } | null };
+type Props = { name: string; branded: boolean; note?: string };
 
-export function Expo({ name, tagline, sponsor }: Props) {
+/** Drops the visitor straight into the 3D view. The backdrop only shows while the world is being built. */
+export function Expo({ name, branded, note }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const splash = useRef<HTMLCanvasElement>(null);
-  const [status, setStatus] = useState<"idle" | "entering" | "failed">("idle");
+  const [failed, setFailed] = useState(false);
   const started = useUI((s) => s.started);
   const fp = useUI((s) => s.fp);
   const profileOpen = useUI((s) => !!s.stall);
@@ -21,56 +21,37 @@ export function Expo({ name, tagline, sponsor }: Props) {
   useEffect(() => {
     let stop: (() => void) | undefined;
     let gone = false;
-    loadEngine().then(
-      (engine) => {
-        if (gone || !host.current) return;
-        stop = engine.mount(host.current);
-        engine.attachSplash(splash.current);
-        engine.prepare(host.current);
-      },
-      () => setStatus("failed"),
-    );
+    (async () => {
+      const [engine] = await Promise.all([import("@/engine"), loadUI()]);
+      if (gone || !host.current) return;
+      stop = engine.mount(host.current);
+      await engine.enter(host.current);
+    })().catch((e) => {
+      console.error(e);
+      if (!gone) setFailed(true);
+    });
     return () => {
       gone = true;
       stop?.();
     };
   }, []);
 
-  const enter = async () => {
-    if (status === "failed") return location.reload();
-    setStatus("entering");
-    try {
-      await (await loadEngine()).enter(host.current!);
-    } catch (e) {
-      console.error(e);
-      setStatus("failed");
-    }
-  };
-
   return (
-    <main className={[sponsor && "brand", fp && "fp", profileOpen && "prof-open"].filter(Boolean).join(" ")}>
+    <main className={[branded && "brand", fp && "fp", profileOpen && "prof-open"].filter(Boolean).join(" ")}>
       <div ref={host} />
       {started ? (
         <GameUI />
       ) : (
-        <div className="modal on" id="splash">
-          <div>
-            <canvas ref={splash} id="splashCv" width={440} height={340} />
-            {sponsor && (
-              // eslint-disable-next-line @next/next/no-img-element -- an SVG, nothing to optimise
-              <img id="spLogo" src={sponsor.logo} alt={sponsor.name} width={1125} height={180} fetchPriority="high" />
-            )}
-            <h1 id="evName">{name}</h1>
-            <p>{tagline} Tap any stall to open its profile and collect a stamp.</p>
-            <button id="go" onClick={enter} disabled={status === "entering"}>
-              {status === "entering"
-                ? "Opening the doors…"
-                : status === "failed"
-                  ? "Could not load. Try again"
-                  : "Enter the expo"}
+        <div id="loading" role="status">
+          <h1>{name}</h1>
+          {failed ? (
+            <button className="card" onClick={() => location.reload()}>
+              Could not load. Try again
             </button>
-            {sponsor && <small id="spNote">{sponsor.note}</small>}
-          </div>
+          ) : (
+            <div id="loadBar" aria-label="Loading" />
+          )}
+          {note && <small>{note}</small>}
         </div>
       )}
     </main>

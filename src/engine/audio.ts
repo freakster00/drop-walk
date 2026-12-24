@@ -2,7 +2,8 @@ import { G } from "./save";
 
 let AC: AudioContext | null = null;
 export function beep(f = 660, dur = 0.08, type: OscillatorType = "sine", vol = 0.08, slide = 0) {
-  if (!G.snd) return;
+  // browsers block sound until the visitor has tapped or pressed something
+  if (!G.snd || navigator.userActivation?.hasBeenActive === false) return;
   try {
     AC = AC || new (window.AudioContext || (window as any).webkitAudioContext)();
     const o = AC.createOscillator(),

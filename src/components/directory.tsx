@@ -1,4 +1,6 @@
 import { useDeferredValue, useState } from "react";
+import { EXPO } from "@/data/expo";
+import { getSponsor } from "@/data/sponsors";
 import * as engine from "@/engine";
 import { Modal } from "./modal";
 
@@ -8,6 +10,7 @@ const TABS = [
   ["partner", "Partners"],
   ["vehicle", "Vehicles"],
 ] as const;
+const note = getSponsor(EXPO.event.sponsor)?.note;
 const rows = engine.realStalls.map((s) => ({
   s,
   kind: engine.kindOf(s.d),
@@ -62,6 +65,7 @@ export default function Directory() {
             </button>
           ))}
           {!show.length && <p className="dir-none">No stalls match. Try another word.</p>}
+          {note && <small id="dirNote">{note}</small>}
         </div>
         <button id="dirClose" onClick={engine.closePanel}>
           Close

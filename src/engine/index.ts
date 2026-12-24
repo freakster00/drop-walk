@@ -6,7 +6,6 @@ import { loadBrand } from "./brand";
 import { cam, zoomTo } from "./camera";
 import { catchFrame } from "./catch-game";
 import { crits, spawnCrit, SPECIES } from "./critters";
-import { drawAvatar } from "./draw";
 import { XP } from "./expo3d";
 import { angTo, FP, prepareFP, renderFP } from "./first-person";
 import { renderMap } from "./map-view";
@@ -166,12 +165,11 @@ function update(dt: number, now: number) {
 /* ---------- frame loop ---------- */
 let raf = 0,
   last = 0;
-let splash: CanvasRenderingContext2D | null = null;
 function loop(now: number) {
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (!rt.started) return drawSplash(now);
+  if (!rt.started) return;
   XP.dt = dt;
   if (!rt.catching && !uiOpen()) update(dt, now);
   if (rt.openStall) drawHero(dt);
@@ -182,23 +180,6 @@ function loop(now: number) {
     else renderMap(now);
   }
 }
-
-function drawSplash(now: number) {
-  if (!splash) return;
-  const t = now / 1000;
-  splash.setTransform(2, 0, 0, 2, 0, 0);
-  splash.clearRect(0, 0, 220, 170);
-  drawMascot(splash, 0, 42, 156, 27, t);
-  drawMascot(splash, 4, 178, 156, 24, t + 1, -1);
-  P.moving = true;
-  P.phase = t * 9;
-  P.face = P.fy = 1;
-  drawAvatar(splash, 110, 158, 1.15, t);
-  P.moving = false;
-}
-export const attachSplash = (c: HTMLCanvasElement | null) => {
-  splash = c?.getContext("2d") ?? null;
-};
 
 /* ---------- lifecycle ---------- */
 /** Puts the canvases in the page and starts the loop. Returns the matching stop function. */
@@ -223,30 +204,18 @@ export function mount(host: HTMLElement) {
   };
 }
 
-const spawnCrits = () => {
-  for (let i = crits.length; i < 4; i++) spawnCrit();
-};
-
-/** Builds the 3D world ahead of time, behind the welcome screen. */
-export async function prepare(host: HTMLElement) {
+/** Builds the world, then puts the visitor in it. Falls back to the map when 3D is unavailable. */
+export async function enter(host: HTMLElement) {
   await document.fonts.ready;
   const ok = await prepareFP(host);
   if (rt.started) return;
-  // one hidden frame with everything in it, so the first real frame has nothing left to compile
-  spawnCrits();
-  if (ok) renderFP(performance.now());
-}
-
-export async function enter(host: HTMLElement) {
-  if (rt.started) return;
-  const ok = await prepareFP(host);
-  spawnCrits();
-  P.phase = 0;
-  sfx.spin();
+  for (let i = crits.length; i < 4; i++) spawnCrit();
   rt.started = true;
-  loadBrand(true);
   setView(ok);
+  // draw the first frame before the backdrop goes, so there is no flash in between
+  if (ok) renderFP(performance.now());
   ui.set({ started: true });
+  loadBrand(true);
   if (!ok) toast("3D view needs WebGL. Showing the map");
 }
 
@@ -258,7 +227,6 @@ function setView(fp: boolean) {
     const S = segs[P.s];
     FP.yaw = Math.atan2(S.dy, S.dx) + (!P.queue.length && P.t > 0.5 ? Math.PI : 0);
     FP.lastLook = -1e9;
-    hideHint();
   }
   cam.follow = true;
   ui.set({ fp });
