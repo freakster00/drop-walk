@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { angTo, FP } from "./first-person";
-import { npcsOn } from "@/lib/theme";
+import { npcsOn, stallsOn } from "@/lib/theme";
 import { BR } from "./brand";
 import { mix } from "./draw";
 import { realStalls, stalls } from "./layout";
@@ -501,7 +501,8 @@ export function frameCrowd(t, dt) {
   }
   if (!CROWD.near || t - CROWD.at > 0.4) {
     CROWD.at = t;
-    CROWD.near = CROWD.stand
+    // the people chatting at stalls only make sense with the stalls there
+    CROWD.near = (stallsOn() ? CROWD.stand : [])
       .filter((p) => near2(p, 330))
       .sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y));
   }

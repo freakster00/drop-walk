@@ -4,7 +4,7 @@ import { sfx } from "./audio";
 import { cam, s2w, spriteScale, zoomTo } from "./camera";
 import { openCatch } from "./catch-game";
 import { crits } from "./critters";
-import { FP, fpResize, fpTap } from "./first-person";
+import { FP, fpResize, fpTap, tapMascot } from "./first-person";
 import { sizeMini, stallAtMap } from "./map-view";
 import { keys, P } from "./player";
 import { toast } from "./progress";
@@ -19,14 +19,7 @@ function mapTap(sx: number, sy: number) {
   const [wx, wy] = s2w(sx, sy),
     ss = spriteScale();
   for (const c of crits)
-    if (Math.hypot(c.x - wx, c.y - (wy + 30 * ss)) < 38 * ss) {
-      if (Math.hypot(c.x - P.x, c.y - P.y) < 260) openCatch(c);
-      else {
-        toast("Get closer to catch it!");
-        walkTo(c.x, c.y);
-      }
-      return;
-    }
+    if (Math.hypot(c.x - wx, c.y - (wy + 30 * ss)) < 38 * ss) return tapMascot(c);
   for (const o of totems)
     if (Math.hypot(o.x - wx, o.y - 54 * ss - wy) < 30 * ss) {
       if (Math.hypot(o.x - P.x, o.y - P.y) < 120) spinTotem(o);

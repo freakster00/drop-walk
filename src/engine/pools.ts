@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { stallsOn } from "@/lib/theme";
 import { P } from "./player";
 
 /* Repeated pieces (stall frames, brand panels, cans) are drawn in one go, and only those near the visitor. */
@@ -30,7 +31,9 @@ export function framePools() {
     if (Math.hypot(q.px - P.x, q.py - P.y) < 40) continue;
     q.px = P.x;
     q.py = P.y;
-    q.on = q.items.filter((i) => Math.hypot(i.x - P.x, i.y - P.y) < q.R);
+    // stall frames go with their stalls when /admin hides them
+    const stalls = stallsOn();
+    q.on = q.items.filter((i) => (stalls || !i.stall) && Math.hypot(i.x - P.x, i.y - P.y) < q.R);
     q.on.forEach((i, k) => q.m.setMatrixAt(k, i.mx));
     q.m.count = q.on.length;
     q.m.instanceMatrix.needsUpdate = true;

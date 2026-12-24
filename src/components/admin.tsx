@@ -2,11 +2,12 @@
 
 import { type CSSProperties, type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type BrandInput, imageUrl, ITEMS, MAX_PHOTOS, newBrand, slug, toSponsor } from "@/data/brands";
+import type { Settings } from "@/data/settings";
 import { textOn } from "@/lib/color";
 import { readLogo, readPhoto } from "@/lib/logo";
 import css from "./admin.module.css";
 
-type Data = { live: string; brands: Record<string, BrandInput>; npcs: boolean };
+type Data = { live: string; brands: Record<string, BrandInput>; settings: Settings };
 
 async function api(method: string, path: string, body?: unknown) {
   const raw = body instanceof Blob;
@@ -306,6 +307,22 @@ function Editor({ start, taken, onSave, onClose }: { start: BrandInput; taken: s
   );
 }
 
+/** An on/off switch with its explanation. */
+function Setting(p: { title: string; text: string; on: boolean; busy: string; id: string; labels: [string, string]; onPick: (v: boolean) => void }) {
+  return (
+    <div className={css.setting}>
+      <span>
+        <strong>{p.title}</strong>
+        <small>{p.text}</small>
+      </span>
+      <button role="switch" aria-checked={p.on} aria-label={p.title} className={css.switch} disabled={!!p.busy} onClick={() => p.onPick(!p.on)}>
+        <i />
+        {p.busy === p.id ? "Saving" : p.labels[+p.on]}
+      </button>
+    </div>
+  );
+}
+
 export function Admin({ start }: { start: Data }) {
   const [data, setData] = useState(start);
   const [edit, setEdit] = useState<BrandInput | null>(null);
@@ -326,6 +343,11 @@ export function Admin({ start }: { start: Data }) {
     setNote("");
     top.current?.scrollTo(0, 0);
   };
+  const change = (patch: Partial<Settings>, done: string, id = Object.keys(patch)[0]) =>
+    act(id, async () => {
+      setData(await api("PUT", "settings", patch));
+      return done + " Visitors see the change when they open or refresh the page.";
+    });
   const live = (id: string, name: string) =>
     act(id, async () => {
       setData(await api("POST", "brands", { live: id }));
@@ -433,28 +455,51 @@ export function Admin({ start }: { start: Data }) {
           <div className={css.bar}>
             <h2>World</h2>
           </div>
-          <div className={css.setting}>
-            <span>
-              <strong>Walking visitors (NPCs)</strong>
-              <small>People walking the streets and chatting at stalls. Hidden by default. The stall mascots always show.</small>
-            </span>
-            <button
-              role="switch"
-              aria-checked={data.npcs}
-              aria-label="Show walking visitors"
-              className={css.switch}
-              disabled={!!busy}
-              onClick={() =>
-                act("npcs", async () => {
-                  const on = !data.npcs;
-                  setData(await api("PUT", "settings", { npcs: on }));
-                  return on ? "Visitors are shown. People see them when they open or refresh the page." : "Visitors are hidden. People see the change when they open or refresh the page.";
-                })
-              }
-            >
-              <i />
-              {busy === "npcs" ? "Saving" : data.npcs ? "Shown" : "Hidden"}
-            </button>
+          <div className={css.settings}>
+            <Setting
+              title="Stalls"
+              text="The stall buildings along the streets. Hidden by default. The mascots stand in their spots either way."
+              on={data.settings.stalls}
+              busy={busy}
+              id="stalls"
+              labels={["Hidden", "Shown"]}
+              onPick={(v) => change({ stalls: v }, v ? "Stalls are shown." : "Stalls are hidden.")}
+            />
+            <Setting
+              title="Walking visitors (NPCs)"
+              text="People walking the streets and chatting at stalls. Hidden by default."
+              on={data.settings.npcs}
+              busy={busy}
+              id="npcs"
+              labels={["Hidden", "Shown"]}
+              onPick={(v) => change({ npcs: v }, v ? "Visitors are shown." : "Visitors are hidden.")}
+            />
+            <div className={css.setting}>
+              <span>
+                <strong>Tapping a mascot</strong>
+                <small>Each mascot stands at a stall. Tapping it opens that stall&apos;s details, or starts the catch game.</small>
+              </span>
+              <div className={css.segment} role="radiogroup" aria-label="Tapping a mascot">
+                {(
+                  [
+                    ["stall", "Stall details"],
+                    ["game", "Catch game"],
+                  ] as const
+                ).map(([v, label]) => (
+                  <button
+                    key={v}
+                    role="radio"
+                    aria-checked={data.settings.tap === v}
+                    disabled={!!busy}
+                    onClick={() =>
+                      data.settings.tap !== v && change({ tap: v }, v === "stall" ? "Mascots open their stall's details." : "Mascots start the catch game.", "tap")
+                    }
+                  >
+                    {busy === "tap" && data.settings.tap !== v ? "Saving" : label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           <div className={css.bar}>
             <h2>Brands</h2>

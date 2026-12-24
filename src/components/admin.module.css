@@ -391,11 +391,16 @@
 }
 
 /* world settings */
+.settings {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 28px;
+}
 .setting {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
-  margin-bottom: 28px;
   padding: 16px 18px;
   border: 1px solid #dbe1ea;
   border-radius: 12px;
@@ -458,4 +463,28 @@
 .switch:disabled {
   cursor: default;
   opacity: 0.7;
+}
+.segment {
+  display: flex;
+  flex: none;
+  padding: 4px;
+  border-radius: 10px;
+  background: #e6eaf0;
+}
+.segment button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #465468;
+  background: transparent;
+  cursor: pointer;
+}
+.segment button[aria-checked="true"] {
+  color: #fff;
+  background: #1d4ed8;
+}
+.segment button:disabled {
+  cursor: default;
 }

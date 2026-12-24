@@ -1,3 +1,4 @@
+import { stallsOn } from "@/lib/theme";
 import { BR } from "./brand";
 import { cam, spriteScale, w2s } from "./camera";
 import { crits } from "./critters";
@@ -88,6 +89,7 @@ export function drawStallMap(c: G2, s: Stall, ss: number) {
 export const stallAtMap = (x: number, y: number) => {
   let b: Stall | null = null,
     bd = 1e9;
+  if (!stallsOn()) return b;
   for (const s of stalls) {
     const d = Math.hypot(s.x - x, s.y - y);
     if (d < Math.max(s.w / 2 + 2, 16 / cam.z) && d < bd) {
@@ -248,7 +250,7 @@ function paintGround(c: G2, z: number) {
   const ss = spriteScale(),
     hw = (view.W / 2 + PAD) / z + 80,
     hh = (view.H / 2 + PAD) / z + 140;
-  for (const s of stalls) if (Math.abs(s.x - ox) < hw && Math.abs(s.y - oy) < hh) drawStallMap(c, s, ss);
+  if (stallsOn()) for (const s of stalls) if (Math.abs(s.x - ox) < hw && Math.abs(s.y - oy) < hh) drawStallMap(c, s, ss);
   for (const o of [...gantries, ...boards]) {
     c.save();
     c.translate(o.x, o.y);
@@ -668,7 +670,7 @@ function paintMini(k: number, sc: number, cx: number, cy: number) {
   c.beginPath();
   c.arc(ARENA.x, ARENA.y, ARENA.R, 0, 7);
   c.fill();
-  for (const s of realStalls) {
+  for (const s of stallsOn() ? realStalls : []) {
     c.fillStyle = s.d.color;
     c.beginPath();
     c.arc(s.x, s.y, 24, 0, 7);

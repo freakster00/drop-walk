@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { stallsOn } from "@/lib/theme";
 import { ui } from "@/lib/ui-store";
 import { sfx } from "./audio";
 import { BR, fitIm } from "./brand";
@@ -220,7 +221,7 @@ export function frameVotes3D(t, now) {
   for (const s of realStalls) {
     if (!BR.on && s.d.type !== "student") continue;
     let b = s.badge;
-    const on = s.dist < 230;
+    const on = stallsOn() && s.dist < 230;
     if (b) b.sp.visible = on;
     if (!on) continue;
     if (!b) {

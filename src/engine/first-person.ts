@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { settingsNow, stallsOn } from "@/lib/theme";
 import { sfx } from "./audio";
 import { BR } from "./brand";
 import { openCatch } from "./catch-game";
@@ -6,7 +7,7 @@ import { walkTo, spinTotem } from "./actions";
 import { crits, SPECIES } from "./critters";
 import { canvas, F, line, poly } from "./draw";
 import { buildExpo3D, frameExpo3D, XP } from "./expo3d";
-import { adAt, titleStall } from "./layout";
+import { adAt, stalls, titleStall } from "./layout";
 import { drawMini } from "./map-view";
 import { makeMascot, poseMascot } from "./mascot";
 import { floaters, parts } from "./particles";
@@ -590,6 +591,17 @@ function fpProject(x: number, h: number, y: number) {
   if (v.z > 1) return null;
   return [((v.x + 1) / 2) * view.W, ((1 - v.y) / 2) * view.H];
 }
+/** A mascot opens its stall, or the catch game, as set in /admin. */
+export function tapMascot(c: Critter) {
+  const s = c.stall === undefined ? null : stalls[c.stall];
+  if (s && settingsNow().tap === "stall") return showStall(s);
+  if (Math.hypot(c.x - P.x, c.y - P.y) < 260) openCatch(c);
+  else {
+    toast("Get closer to catch it!");
+    walkTo(c.x, c.y);
+  }
+}
+
 export function fpTap(sx: number, sy: number) {
   const rc = FP.raycaster,
     ndc = new THREE.Vector2((sx / view.W) * 2 - 1, -(sy / view.H) * 2 + 1);
@@ -600,25 +612,17 @@ export function fpTap(sx: number, sy: number) {
     .concat(
       FP.arrows.filter((a) => a.visible),
       FP.totems.map((t) => t.gem),
-      XP.hits,
+      // hidden stalls must not catch taps meant for what is behind them
+      stallsOn() ? XP.hits : XP.hits.filter((o) => !o.userData.stall),
     );
   let hit: any = rc.intersectObjects(objs, false)[0];
   if (hit && hit.object.userData.pool)
     hit = { object: { userData: { stall: hit.object.userData.pool.on[hit.instanceId].stall } } };
-  hit = hit || rc.intersectObjects(XP.boxes, false)[0];
+  hit = hit || (stallsOn() ? rc.intersectObjects(XP.boxes, false)[0] : undefined);
   if (hit) {
     const u = hit.object.userData;
-    if (u.crit) {
-      const c = u.crit,
-        d = Math.hypot(c.x - P.x, c.y - P.y);
-      if (d < 260) openCatch(c);
-      else {
-        toast("Get closer to catch it!");
-        walkTo(c.x, c.y);
-      }
-      return;
-    }
-    if (u.stall) {
+    if (u.crit) return tapMascot(u.crit);
+    if (u.stall && stallsOn()) {
       showStall(u.stall);
       return;
     }
@@ -889,8 +893,14 @@ export function renderFP(now: number, dt = 0) {
       }
     }
     if (near && nd < 260) {
-      const txt =
-        view.W < 700 ? SPECIES[near.sp].n + " nearby — tap it!" : SPECIES[near.sp].n + " is nearby — tap it to catch!";
+      const host = near.stall !== undefined && settingsNow().tap === "stall" ? stalls[near.stall].d.name : "";
+      const txt = host
+        ? view.W < 700
+          ? "Tap " + SPECIES[near.sp].n + " to open " + host
+          : SPECIES[near.sp].n + " welcomes you to " + host + " — tap to open it"
+        : view.W < 700
+          ? SPECIES[near.sp].n + " nearby — tap it!"
+          : SPECIES[near.sp].n + " is nearby — tap it to catch!";
       c.font = "700 15px " + F;
       const w = c.measureText(txt).width + 32,
         y = view.H - (view.W < 700 ? 100 : 120);

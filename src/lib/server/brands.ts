@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { type BrandInput, PRESETS, toSponsor } from "@/data/brands";
 import { EXPO } from "@/data/expo";
+import { type Settings, toSettings } from "@/data/settings";
 import { PACKS } from "@/data/sponsors";
 import type { Sponsor } from "@/data/types";
 import { configured, pipeline, redis } from "./redis";
@@ -8,23 +9,24 @@ import { configured, pipeline, redis } from "./redis";
 /* Where brands are kept: one hash of brands, the id of the live one, and one key per picture. */
 const BRANDS = "expo:brands",
   LIVE = "expo:brand:live",
-  NPCS = "expo:npcs",
+  SETTINGS = "expo:settings",
   TAG = "brands";
 export const imageKey = (id: string) => "expo:img:" + id;
 export const NONE = "none";
 
-/** `npcs`: whether walking visitors are shown. Off until switched on. */
-type Saved = { live: string; brands: Record<string, BrandInput>; npcs: boolean };
+type Saved = { live: string; brands: Record<string, BrandInput>; settings: Settings };
 export async function readBrands(): Promise<Saved> {
-  const [flat, live, npcs] = await pipeline([["HGETALL", BRANDS], ["GET", LIVE], ["GET", NPCS]]);
+  const [flat, live, set] = await pipeline([["HGETALL", BRANDS], ["GET", LIVE], ["HGETALL", SETTINGS]]);
   const brands: Saved["brands"] = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
   for (let i = 0; i < (flat?.length ?? 0); i += 2) brands[flat[i]] = JSON.parse(flat[i + 1]);
-  return { live: live ?? EXPO.event.sponsor, brands, npcs: npcs === "1" };
+  const fields: Record<string, string> = {};
+  for (let i = 0; i < (set?.length ?? 0); i += 2) fields[set[i]] = set[i + 1];
+  return { live: live ?? EXPO.event.sponsor, brands, settings: toSettings(fields) };
 }
 const cached = unstable_cache(readBrands, ["expo-brands"], { tags: [TAG], revalidate: 300 });
 
 async function saved(): Promise<Saved> {
-  const fallback = { live: EXPO.event.sponsor, brands: Object.fromEntries(PRESETS.map((p) => [p.id, p])), npcs: false };
+  const fallback = { live: EXPO.event.sponsor, brands: Object.fromEntries(PRESETS.map((p) => [p.id, p])), settings: toSettings(null) };
   if (!configured()) return fallback;
   try {
     return await cached();
@@ -43,7 +45,7 @@ export async function liveBrand() {
   return pick(s, s.live);
 }
 export const brandById = async (id: string) => pick(await saved(), id);
-export const npcsShown = async () => (await saved()).npcs;
+export const worldSettings = async () => (await saved()).settings;
 
 const picturesOf = (b?: BrandInput) => (b ? [b.logo, ...b.photos.map((p) => p.img)].filter(Boolean) : []);
 const changed = () => {
@@ -81,7 +83,9 @@ export async function goLive(id: string) {
   changed();
   return true;
 }
-export async function showNpcs(on: boolean) {
-  await redis("SET", NPCS, on ? "1" : "0");
+/** Saves the settings that are given; the others stay as they are. */
+export async function saveSettings(patch: Partial<Settings>) {
+  const flat = Object.entries(patch).flatMap(([k, v]) => [k, typeof v === "boolean" ? (v ? "1" : "0") : String(v)]);
+  if (flat.length) await redis("HSET", SETTINGS, ...flat);
   changed();
 }

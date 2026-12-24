@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { stallsOn } from "@/lib/theme";
 import { BR, brandCans, drawBrandAtlas, refreshBrand } from "./brand";
 import { buildCrowd, frameCrowd } from "./crowd";
 import { drawAd, drawStallFace, fitText, F, grad, mix } from "./draw";
@@ -292,11 +293,12 @@ export function frameExpo3D(t, now) {
   if (BR.on) refreshBrand();
   let built = false;
   framePools();
-  const far = view.coarse ? 430 : 620;
+  const far = view.coarse ? 430 : 620,
+    shown = stallsOn();
   for (const s of stalls) {
     const d = Math.hypot(s.x - P.x, s.y - P.y);
     s.dist = d;
-    s.g.visible = d < far;
+    s.g.visible = shown && d < far;
     if (!s.g.visible) continue;
     s.m.visible = d < far * 0.72;
     if (s.m.userData.rig) {
